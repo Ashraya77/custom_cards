@@ -5,7 +5,7 @@ import { useState, useRef } from "react";
 import { motion } from "motion/react";
 import { useWatch } from "react-hook-form";
 import {
-  birthdayContent,
+  birthdayFields,
   suggestSlug,
   type Template,
   type Celebration,
@@ -22,6 +22,10 @@ const steps = ["Details", "Message", "Photos", "Style", "Review"];
 const birthday = [
   "I hope this year brings you more slow mornings, loud laughs and days you wish would never end. Happy birthday!",
   "If I could wrap up every good memory we’ve made and give it to you today, I would. Here are a few of my favorites.",
+];
+const partyNotes = [
+  "Come celebrate with us! Join us for birthday cake, music and an afternoon with our favorite people.",
+  "We’re throwing a birthday party and we’d love to see you there. Bring your best dance moves!",
 ];
 const weddingNotes = [
   "We’re getting married! We’d love to have you beside us as we make our vows and dance the night away.",
@@ -47,20 +51,21 @@ export function Wizard({
   } = form;
   const f = useWatch({ control: form.control }) as Fields;
   const wedding = template.type === "WEDDING";
+  const invitation = !wedding && f.mode === "INVITATION";
   const linkValue = d.customSlug ?? suggestSlug(wedding
     ? { coupleNames: [f.first, f.second] }
-    : { recipientName: f.recipientName });
+    : { recipientName: f.recipientName, mode: f.mode });
   const choosing = step === 4 && !d.live && !d.published;
   const check = useAvailability(linkValue, choosing);
   const [busy, setBusy] = useState(false);
   const [warning, warn] = useState("");
   const [editing, edit] = useState(false);
   const lock = useRef(false);
-  const max = birthdayContent.shape.message.maxLength!;
+  const max = birthdayFields.message.maxLength!;
   const hasCover = ["birthday-film", "wedding-editorial"].includes(template.id);
   const headings = [
     wedding ? "Who’s getting married?" : "Who’s it for?",
-    wedding ? "Invite them in" : "Say it your way",
+    wedding || invitation ? "Invite them in" : "Say it your way",
     "Add your memories",
     "Make it yours",
     "One last look",
@@ -68,8 +73,10 @@ export function Wizard({
   const intro = [
     wedding
       ? "Start with the two of you and the details of your day."
-      : "Start with their name and how you’d like to sign your wish.",
-    "Write from the heart, or make one of these notes your own.",
+      : "Choose how you’d like to celebrate.",
+    invitation
+      ? "Let guests know what to expect or what to bring."
+      : "Write from the heart, or make one of these notes your own.",
     hasCover
       ? "Your first photo appears on the cover. Photos are optional."
       : "Arrange your photos in the order you’d like them to appear, or skip this step.",
@@ -98,6 +105,11 @@ export function Wizard({
     type = "text",
     optional = false,
   ) {
+    const binding = register(name, {
+      onChange: () => {
+        if (invitation && errors[name]) clearErrors(name);
+      },
+    });
     return (
       <label className="entry">
         {label}
@@ -107,14 +119,14 @@ export function Wizard({
             rows={6}
             placeholder={placeholder}
             aria-invalid={!!errors[name]}
-            {...register(name)}
+            {...binding}
           />
         ) : (
           <input
             type={type}
             placeholder={placeholder}
             aria-invalid={!!errors[name]}
-            {...register(name)}
+            {...binding}
           />
         )}
         {errors[name] && <strong role="alert">{errors[name]?.message}</strong>}
@@ -165,9 +177,12 @@ export function Wizard({
         message:
           name === "directionsUrl"
             ? "Enter a complete http or https address."
-            : issue.code === "too_small"
-              ? "Please fill in this field."
-              : issue.message,
+            : name === "eventDate" ? "Choose a valid party date."
+            : name === "time" ? "Choose a time for the event."
+            : name === "timezone" ? "Choose the event’s local timezone."
+            : name === "venue" && issue.code === "too_small" ? "Enter a venue or address."
+            : issue.code === "too_small" ? "Please fill in this field."
+            : issue.message,
       });
     }
     if (!first) return true;
@@ -212,12 +227,12 @@ export function Wizard({
       setBusy(false);
     }
   }
-  const notes = wedding ? weddingNotes : birthday;
+  const notes = wedding ? weddingNotes : invitation ? partyNotes : birthday;
   const review = [
-    wedding
+    wedding || invitation
       ? [
-          f.first + " & " + f.second,
-          f.weddingDate,
+          wedding ? f.first + " & " + f.second : "Birthday Invitation · " + f.recipientName + " · From " + f.senderName,
+          wedding ? f.weddingDate : f.eventDate,
           f.time + " " + f.timezone,
           f.venue,
           f.directionsUrl,
@@ -294,55 +309,84 @@ export function Wizard({
             <fieldset disabled={busy}>
               {step === 0 &&
                 (wedding ? (
-                  <>
-                    <div className="duo">
-                      {field("first", "First partner", "Olivia")}
-                      {field("second", "Second partner", "James")}
-                    </div>
-                    <div className="duo">
-                      {field("weddingDate", "Wedding date", "", "date")}
-                      {field("time", "Time", "", "time")}
-                    </div>
-                    <label className="entry">
-                      Timezone
-                      <select {...register("timezone")}>
-                        {Array.from(
-                          new Set([
-                            f.timezone,
-                            "UTC",
-                            ...Intl.supportedValuesOf("timeZone"),
-                          ]),
-                        ).map((t) => (
-                          <option key={t}>{t}</option>
-                        ))}
-                      </select>
-                    </label>
-                    {field("venue", "Venue", "The garden at…")}
-                    {field(
-                      "directionsUrl",
-                      "Directions link",
-                      "https://",
-                      "url",
-                      true,
-                    )}
-                  </>
+                  <div className="duo">
+                    {field("first", "First partner", "Olivia")}
+                    {field("second", "Second partner", "James")}
+                  </div>
                 ) : (
                   <>
+                    <fieldset className="birthday-mode">
+                      <legend>Birthday experience</legend>
+                      <div>
+                        {(["SURPRISE", "INVITATION"] as const).map((mode) => (
+                          <label key={mode}>
+                            <span className="mode-icon">
+                              <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+                                {mode === "SURPRISE" ? (
+                                  <path d="M5 15v13h22V15M3 10h26v5H3zM16 10v18M16 10C0 10 8-5 16 10C24-5 32 10 16 10Z" />
+                                ) : (
+                                  <path d="M3 11 16 3l13 8v16H3zM3 11l13 9 13-9M3 27l10-9m16 9L19 18" />
+                                )}
+                              </svg>
+                              <input type="radio" {...register("mode")} value={mode} />
+                            </span>
+                            <b>{mode === "SURPRISE" ? "Birthday Surprise" : "Birthday Invitation"}</b>
+                            <span>{mode === "SURPRISE"
+                              ? "Send a wish with photos and a personal note."
+                              : "Invite guests with a time, place and countdown."}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
                     {field(
                       "recipientName",
-                      "Their name",
+                      invitation ? "Birthday person’s name" : "Their name",
                       "Who are you celebrating?",
                     )}
-                    {field("senderName", "Your name", "How they know you")}
-                    {field("date", "Birthday", "", "date", true)}
+                    {field("senderName", invitation ? "Host’s name" : "Your name", invitation ? "Who’s inviting guests?" : "How they know you")}
+                    {!invitation && field("date", "Birthday", "", "date", true)}
                   </>
                 ))}
+              {step === 0 && (wedding || invitation) && (
+                <>
+                  {invitation && <p className="party-intro">Party details · Required unless marked optional</p>}
+                  <div className="duo">
+                    {wedding
+                      ? field("weddingDate", "Wedding date", "", "date")
+                      : field("eventDate", "Party date", "", "date")}
+                    {field("time", "Time", "", "time")}
+                  </div>
+                  <label className="entry">
+                    Timezone
+                    <select {...register("timezone")} aria-invalid={!!errors.timezone}>
+                      {Array.from(
+                        new Set([
+                          f.timezone,
+                          "UTC",
+                          ...Intl.supportedValuesOf("timeZone"),
+                        ]),
+                      ).map((t) => (
+                        <option key={t}>{t}</option>
+                      ))}
+                    </select>
+                    {errors.timezone && <strong role="alert">{errors.timezone.message}</strong>}
+                  </label>
+                  {field("venue", wedding ? "Venue" : "Venue or address", "The garden at…")}
+                  {field(
+                    "directionsUrl",
+                    "Directions link",
+                    "https://",
+                    "url",
+                    true,
+                  )}
+                </>
+              )}
               {step === 1 && (
                 <>
                   {field(
                     "message",
-                    wedding ? "Invitation message" : "Birthday message",
-                    "I’ve been thinking about…",
+                    wedding || invitation ? "Invitation message" : "Birthday message",
+                    invitation ? "Tell guests about the party…" : "I’ve been thinking about…",
                     "textarea",
                   )}
                   <div className="count">
@@ -393,8 +437,7 @@ export function Wizard({
                       <div className="count">
                         {f.closingMessage.length} /{" "}
                         {
-                          birthdayContent.shape.closingMessage.unwrap()
-                            .maxLength
+                          birthdayFields.closingMessage.unwrap().maxLength
                         }
                       </div>
                     </>

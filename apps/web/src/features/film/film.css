@@ -630,3 +630,56 @@
   min-height: 48px;
   font-style: italic;
 }
+
+.film .party-card {
+  align-items: center;
+  text-align: center;
+  gap: clamp(10px, 1.8dvh, 16px);
+  font-size: clamp(14px, 3.5vw, 17px);
+  overflow-wrap: anywhere;
+}
+.party-card small {
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.party-card time {
+  font: 500 clamp(21px, 5vw, 30px)/1.1 var(--serif);
+}
+.film .party-card h2 {
+  font: 500 clamp(20px, 5vw, 28px)/1.2 var(--serif);
+  letter-spacing: -0.025em;
+}
+.party-card .countdown {
+  gap: clamp(8px, 2.75vw, 24px);
+  font-variant-numeric: tabular-nums;
+}
+.party-card .countdown b {
+  font-size: clamp(21px, 5vw, 34px);
+}
+.film .party-card .directions {
+  color: var(--stock);
+  background: var(--tone);
+  border: none;
+  border-radius: 100px;
+  padding: 12px 20px;
+  font-size: 15px;
+}
+.film .party-card .script-text {
+  margin: 0;
+  padding: 14px 0 0;
+  font-size: clamp(17px, 4vw, 21px);
+  line-height: 1.42;
+}
+.party .party-card {
+  outline: 1px solid var(--metal);
+  outline-offset: -10px;
+  padding: clamp(28px, 5vw, 46px);
+}
+.party .party-card small::before, .party .party-card small::after {
+  content: " ✧ ";
+  color: var(--metal);
+}
+@media (max-width: 420px) {
+  .film.at-details .composition:has(.party-card) { padding-inline: 5%; }
+  .film .film-tools:has(.party-shortcut) { gap: 7px; padding-inline: 9px; font-size: 13px; }
+}

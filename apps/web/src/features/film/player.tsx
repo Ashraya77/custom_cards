@@ -118,6 +118,7 @@ function Player({
   const reduced = useReducedMotion();
   const wedding = data.type === "WEDDING";
   const music = useMusic(wedding);
+  const detailsIndex = beats.findIndex((b) => b.scene === "details");
   const beat = beats[index]!,
     next = beats[index + 1];
   const gallery = beat.photo !== undefined && next?.photo !== undefined;
@@ -305,11 +306,9 @@ function Player({
             ← Editor
           </a>
         )}
-        {wedding && beat.scene !== "details" && (
-          <button
-            onClick={() => go(beats.findIndex((b) => b.scene === "details"))}
-          >
-            Details
+        {detailsIndex >= 0 && index !== detailsIndex && (
+          <button className={wedding ? undefined : "party-shortcut"} onClick={() => go(detailsIndex)}>
+            {wedding ? "Details" : "Party details"}
           </button>
         )}
         <span className="spacer" />

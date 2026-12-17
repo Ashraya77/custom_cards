@@ -5,6 +5,7 @@ import "@fontsource/bebas-neue/latin-400.css";
 import "./reel.css";
 function Reel({ record, beat, act }: SceneProps) {
   if (record.type !== "BIRTHDAY") return null;
+  const invite = record.content.mode === "INVITATION";
   const {
     recipientName: name,
     senderName: sender,
@@ -20,15 +21,15 @@ function Reel({ record, beat, act }: SceneProps) {
           onClick={act}
           aria-label="Start the projector"
         >
-          <small>35 mm &nbsp; / &nbsp; A private screening</small>
+          <small>35 mm &nbsp; / &nbsp; {invite ? "You’re invited" : "A private screening"}</small>
           <span className="strip">
             <Portrait record={record} />
             <span className="leader">3</span>
           </span>
           <span className="reel-title">
-            A film
+            {invite ? "A party" : "A film"}
             <br />
-            <i>about you</i>
+            <i>{invite ? "invitation" : "about you"}</i>
           </span>
           <span className="byline">By {sender}</span>
         </button>
@@ -37,7 +38,7 @@ function Reel({ record, beat, act }: SceneProps) {
       return (
         <>
           <small>{date ? writtenDate(date) : "A birthday special"}</small>
-          <span className="byline">Happy birthday</span>
+          <span className="byline">{invite ? "Celebrating" : "Happy birthday"}</span>
           <h1>{name}</h1>
           <div className="reel-diamond">✦</div>
         </>

@@ -81,6 +81,7 @@ export function useDraft(template: Template, requested?: string) {
     async function restore() {
       try {
         const saved = JSON.parse(sessionStorage.getItem(key) || "{}");
+        if (saved.fields) saved.fields = { ...values(wedding), ...saved.fields };
         const pointer = requested || saved.id || localStorage.getItem(key);
         const record = pointer
           ? await editor<Celebration>("/" + pointer)

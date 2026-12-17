@@ -7,6 +7,8 @@ import {
 } from "@dearly/shared";
 
 export type Fields = {
+  mode: "SURPRISE" | "INVITATION";
+  eventDate: string;
   recipientName: string;
   senderName: string;
   date: string;
@@ -28,17 +30,21 @@ export type Picture = Pick<Media, "id" | "url" | "altText">;
 export function values(wedding: boolean, c?: Celebration): Fields {
   const b = c?.type === "BIRTHDAY" ? c.content : null;
   const w = c?.type === "WEDDING" ? c.content : null;
+  const party = b?.mode === "INVITATION" ? b : null;
+  const event = w ?? party;
   return {
+    mode: b?.mode ?? "SURPRISE",
+    eventDate: party?.eventDate ?? "",
     recipientName: b?.recipientName ?? "",
     senderName: b?.senderName ?? "",
     date: b?.date ?? "",
     first: w?.coupleNames[0] ?? "",
     second: w?.coupleNames[1] ?? "",
     weddingDate: w?.weddingDate ?? "",
-    time: w?.time ?? "",
-    timezone: w?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
-    venue: w?.venue ?? "",
-    directionsUrl: w?.directionsUrl ?? "",
+    time: event?.time ?? "",
+    timezone: event?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+    venue: event?.venue ?? "",
+    directionsUrl: event?.directionsUrl ?? "",
     story: w?.story ?? "",
     ornaments: c?.settings.ornaments ?? true,
     message: b?.message ?? w?.invitationMessage ?? "",
@@ -49,6 +55,12 @@ export function values(wedding: boolean, c?: Celebration): Fields {
 }
 export function documentFor(t: Template, f: Fields) {
   const wedding = t.type === "WEDDING";
+  const event = {
+    time: f.time,
+    timezone: f.timezone,
+    venue: f.venue,
+    directionsUrl: f.directionsUrl?.trim() || undefined,
+  };
   return createSchema.safeParse({
     type: t.type,
     templateKey: t.id,
@@ -62,10 +74,7 @@ export function documentFor(t: Template, f: Fields) {
       ? {
           coupleNames: [f.first, f.second],
           weddingDate: f.weddingDate,
-          time: f.time,
-          timezone: f.timezone,
-          venue: f.venue,
-          directionsUrl: f.directionsUrl?.trim() || undefined,
+          ...event,
           invitationMessage: f.message,
           story:
             "story" in t.customization
@@ -76,7 +85,9 @@ export function documentFor(t: Template, f: Fields) {
           recipientName: f.recipientName,
           senderName: f.senderName,
           message: f.message,
-          date: f.date || undefined,
+          ...(f.mode === "INVITATION"
+            ? { mode: f.mode, eventDate: f.eventDate, ...event }
+            : { mode: "SURPRISE", date: f.date || undefined }),
           closingMessage: f.closingMessage?.trim() || undefined,
         },
   });

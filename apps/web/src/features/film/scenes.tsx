@@ -29,7 +29,10 @@ export function Scene({
 }) {
   return (
     <Suspense fallback={<div role="status">One moment…</div>}>
-      {beat.scene === "details" &&
+      {beat.scene === "details" && record.type === "BIRTHDAY" &&
+      record.content.mode === "INVITATION" ? (
+        <Details content={record.content} />
+      ) : beat.scene === "details" &&
       record.type === "WEDDING" &&
       record.templateKey !== "wedding-elegance" ? (
         <Details compact content={record.content} />

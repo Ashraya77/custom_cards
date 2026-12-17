@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { WeddingContent } from "@dearly/shared";
+import type { BirthdayContent, WeddingContent } from "@dearly/shared";
 import { eventTime, remaining } from "./clock";
 import { writtenDate } from "./plan";
 
@@ -7,12 +7,14 @@ export default function Details({
   content: c,
   compact,
 }: {
-  content: WeddingContent;
+  content: WeddingContent | Extract<BirthdayContent, { mode: "INVITATION" }>;
   compact?: boolean;
 }) {
+  const birthday = "eventDate" in c;
+  const date = birthday ? c.eventDate : c.weddingDate;
   const at = useMemo(
-    () => eventTime(c.weddingDate, c.time, c.timezone),
-    [c.weddingDate, c.time, c.timezone],
+    () => eventTime(date, c.time, c.timezone),
+    [date, c.time, c.timezone],
   );
   const [now, tick] = useState<number>();
   useEffect(() => {
@@ -33,9 +35,19 @@ export default function Details({
   }, [at]);
   const past = now !== undefined && now >= at;
   return (
-    <div className="keepsake event-card">
-      <small>{past ? "Our wedding day" : "Save the date"}</small>
-      <h1>{writtenDate(c.weddingDate)}</h1>
+    <div className={"keepsake event-card" + (birthday ? " party-card" : "")}>
+      {birthday ? (
+        <>
+          <small>Birthday invitation</small>
+          <h1>{c.recipientName}’s birthday</h1>
+          <time dateTime={date}>{writtenDate(date)}</time>
+        </>
+      ) : (
+        <>
+          <small>{past ? "Our wedding day" : "Save the date"}</small>
+          <h1>{writtenDate(date)}</h1>
+        </>
+      )}
       <div>
         {c.time} · {c.timezone.replaceAll("_", " ")}
       </div>
@@ -60,8 +72,8 @@ export default function Details({
           Get directions ↗
         </a>
       )}
-      {!compact && <p className="script-text">{c.invitationMessage}</p>}
-      <i>{c.coupleNames.join(" & ")}</i>
+      {!compact && <p className="script-text">{birthday ? c.message : c.invitationMessage}</p>}
+      <i>{birthday ? "Hosted by " + c.senderName : c.coupleNames.join(" & ")}</i>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 # Dearly
 
-Dearly creates birthday surprises and wedding invitations. Visit `/templates` to choose a sample, then use the five-step editor. Draft previews and public links use the same full-screen scene player.
+Dearly creates birthday surprises, birthday invitations and wedding invitations. Visit `/templates` to choose a sample, then use the five-step editor. Draft previews and public links use the same full-screen scene player.
 
 ## The collection
 
@@ -24,16 +24,17 @@ The shared registry feeds the API, validates each occasion and palette, and driv
 ## Creating and sharing
 
 - Start at `/create/birthday?template=birthday-cinematic` or `/create/wedding?template=wedding-elegance` on the configured `WEB_ORIGIN`. The editor checks the live API registry.
+- Choose Birthday Surprise or Birthday Invitation in Details. Any of the four birthday designs works for both. Invitations use the host's name, party date, time, venue and an optional directions link. Confirm the suggested timezone matches the venue.
 - Enter the required details and a message. After 650 ms without a change the editor creates a valid draft. Later writes run in order. Continuing waits for a successful save. Reload in the same tab to resume the current step.
 - Add up to ten photos. Each upload shows browser transfer progress followed by server processing. Use the up and down buttons to change the cover and sequence. Save optional descriptions before continuing. Incomplete uploads need to be reselected after a reload.
 - Choose a palette and optionally enable music. The two original scores in `apps/web/src/features/film/audio.ts` use Web Audio oscillators. Sound starts only when the viewer chooses Sound on. No third-party recordings are used.
-- Review the draft at `/preview/[id]` in the original browser. On Review, personalize the suggested link and wait for the availability check. Publishing creates a URL at `WEB_ORIGIN/[slug]`, such as `/happy-birthday-sarah` or `/ram-and-sita-wedding`. Localhost links work on the originating computer only. For remote recipients both configured origins must be reachable and served over HTTPS.
+- Review the draft at `/preview/[id]` in the original browser. On Review, personalize the suggested link and wait for the availability check. Publishing creates a URL at `WEB_ORIGIN/[slug]`, such as `/happy-birthday-sarah`, `/sarah-birthday-invitation` or `/ram-and-sita-wedding`. Localhost links work on the originating computer only. For remote recipients both configured origins must be reachable and served over HTTPS.
 
 ### Playing a celebration
 
 Use the onscreen controls, swipe horizontally or use the left and right arrow keys while focused inside the player. Open the present or invitation by tapping it. Tap again to skip an opening animation. Letters wait for the reader, and longer text scrolls within the scene. The photo sequence advances only after an image loads, with pause, retry and manual navigation. Reduced motion turns off automatic photo changes and replaces the animated reveals with static scenes.
 
-The original birthday and Birthday Bash include a candle interaction. The original birthday has a reflection prompt when no photos are present. The six new designs skip an empty gallery. Wedding guests can jump directly to Details for directions, the local event time and a countdown. The countdown uses the wedding timezone and stops at the event time. No microphone or media permissions are needed.
+The original birthday and Birthday Bash include a candle interaction. The original birthday surprise has a reflection prompt when no photos are present. Birthday invitations use the letter or note scene for a party card with the invitation message. Guests can jump to Party details from the opening screen even without photos. Times are shown in the venue timezone and the countdown disappears when the party begins. The six new designs skip an empty gallery. Wedding guests can jump directly to Details for directions, the local event time and a countdown. The countdown uses the wedding timezone and stops at the event time. No microphone or media permissions are needed.
 
 The template registry in `apps/web/src/features/film/plan.ts` maps template IDs to ordered chapters. Scene components, scoped GSAP timelines, theme styles, the single-image preload buffer, and audio playback live alongside it. The gift, cake, envelope and decorative artwork were created for Dearly in SVG and CSS. The music uses original note sequences synthesized locally with no samples or third-party recordings. Only user uploads appear as photographs in recipient scenes. Social previews use generic titles, descriptions and artwork. Canonical and Open Graph URLs include the chosen slug, which may contain names. Anyone with the published link can still read the celebration.
 
@@ -136,6 +137,24 @@ curl -sS http://127.0.0.1:4000/api/v1/celebrations \
     },
     "settings": { "theme": "rose", "playbackSpeed": "slow", "autoplay": false }
   }'
+```
+
+### Birthday invitation content
+
+Existing birthday records without a mode behave like `SURPRISE`. To invite guests, keep `type` as `BIRTHDAY` and use the following `content` in a create or update request. The optional birthday `date` is independent of the required party `eventDate`. Supply the time in 24-hour format and a timezone such as `Asia/Kathmandu`. The directions URL is optional.
+
+```json
+{
+  "mode": "INVITATION",
+  "recipientName": "Sarah",
+  "senderName": "Avery",
+  "message": "Join us for a garden party!",
+  "eventDate": "2032-05-22",
+  "time": "16:30",
+  "timezone": "America/New_York",
+  "venue": "Rose Garden, Brooklyn",
+  "directionsUrl": "https://example.org/garden"
+}
 ```
 
 ### Example wedding payload

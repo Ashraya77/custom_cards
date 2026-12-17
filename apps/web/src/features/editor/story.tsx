@@ -32,11 +32,12 @@ export function PersonalStory({
   live?: boolean;
 }) {
   const [, background, color, paper] = themes[f.theme];
-  const date = wedding ? f.weddingDate : f.date;
+  const invite = !wedding && f.mode === "INVITATION";
+  const date = wedding ? f.weddingDate : invite ? f.eventDate : f.date;
   return (
     <div className="personal" style={{ background, color }}>
       <Heart />
-      <small>{wedding ? "You’re invited" : "Happy birthday"}</small>
+      <small>{wedding ? "You’re invited" : invite ? "Birthday invitation" : "Happy birthday"}</small>
       <h2>
         {wedding ? (
           <>
@@ -77,10 +78,10 @@ export function PersonalStory({
           })}
         </div>
       )}
-      {wedding && (
+      {(wedding || invite) && (
         <>
           <div>
-            {f.time} {f.timezone}
+            {f.time} {invite ? f.timezone.replaceAll("_", " ") : f.timezone}
           </div>
           <b>{f.venue}</b>
           {f.directionsUrl && !live && (

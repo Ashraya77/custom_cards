@@ -22,6 +22,9 @@ export default async function Gallery({
       <h1>
         Explore <i>templates</i>
       </h1>
+      {active !== "wedding" && (
+        <p>Choose any birthday design for a personal surprise or a party invitation.</p>
+      )}
       <nav aria-label="Filter templates" className="filters">
         {["All", "Birthday", "Wedding"].map((label) => (
           <Link

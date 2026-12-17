@@ -44,9 +44,13 @@ function shorten(value: string, length: number) {
   return value.slice(0, length).replace(/-+$/, "");
 }
 
-export function suggestSlug(content: { recipientName: string } | { coupleNames: [string, string] }) {
+export function suggestSlug(content: { recipientName: string; mode?: "SURPRISE" | "INVITATION" } | { coupleNames: [string, string] }) {
   if ("recipientName" in content) {
     const name = normalizeSlug(content.recipientName);
+    if (content.mode === "INVITATION") {
+      const suffix = "-birthday-invitation";
+      return name ? shorten(name, slugMax - suffix.length) + suffix : "birthday-invitation";
+    }
     return name ? shorten("happy-birthday-" + name, slugMax) : "happy-birthday";
   }
   const [first, second] = content.coupleNames.map(normalizeSlug);

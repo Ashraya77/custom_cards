@@ -145,7 +145,7 @@ export function Success({ record: c }: { record: Celebration }) {
           <Heart />
         )}
         <div>
-          <small>{birthday ? "Happy birthday" : "Wedding invitation"}</small>
+          <small>{birthday ? (c.content.mode === "INVITATION" ? "Birthday invitation" : "Happy birthday") : "Wedding invitation"}</small>
           <h2>
             {c.type === "BIRTHDAY"
               ? c.content.recipientName

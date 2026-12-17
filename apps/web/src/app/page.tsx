@@ -65,7 +65,7 @@ export default function Home() {
             </i>
           </h1>
           <p>
-            Create a beautiful, personalized surprise.
+            Create a birthday surprise, party invitation or wedding invitation.
             <br /> Share a link. Make their day.
           </p>
           <div className="actions">

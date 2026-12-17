@@ -70,6 +70,8 @@ for (const wedding of [false, true])
         await fill("time", "14:30");
         await fill("venue", "The Garden");
       } else {
+        await expect(p.getByRole("radio", { name: /Birthday Surprise/ })).toBeChecked();
+        await expect(p.locator('[name="eventDate"]')).toHaveCount(0);
         await fill("recipientName", "Maya");
         await fill("senderName", "Oli");
       }
@@ -240,6 +242,13 @@ for (const wedding of [false, true])
           nodes.map((n) => n.getAttribute("content")).join(" "),
         );
       expect(meta).not.toMatch(/Maya|Jamie|Our <special>|\/media\//i);
+      if (!wedding) {
+        await expect(recipient.getByText("Party details")).toHaveCount(0);
+        if (process.env.PARTY_CAPTURE && browser.browserType().name() === "chromium") {
+          await recipient.evaluate(() => document.fonts.ready);
+          await recipient.screenshot({ path: process.env.PARTY_CAPTURE + "/surprise.png" });
+        }
+      }
       await play(recipient, wedding);
       await expect(recipient.locator(".open-object")).toBeVisible();
       await recipient.emulateMedia({ reducedMotion: "no-preference" });

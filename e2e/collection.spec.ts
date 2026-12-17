@@ -98,6 +98,9 @@ for (const [key, palette] of Object.entries(editions)) {
       const p = await guest.newPage();
       p.on("pageerror", (err) => errors.push(err.message));
       await p.goto(url);
+      // Wait for the interactive player before resizing the server-rendered cover.
+      await expect(p.locator('.film[aria-busy="false"]')).toBeVisible();
+      await expect(p.locator(".open-object")).toHaveCount(1);
       await expect(
         p.locator("." + key + "." + palette + " .open-object"),
       ).toBeVisible();
@@ -189,6 +192,7 @@ for (const [key, palette] of Object.entries(editions)) {
       await expect(p.locator(".open-object")).toBeVisible();
       await p.emulateMedia({ reducedMotion: "no-preference" });
       await p.reload();
+      await expect(p.locator('.film[aria-busy="false"]')).toBeVisible();
       await p.locator(".open-object").tap();
       await expect(p.locator(".at-title")).toBeVisible();
       await p.getByLabel("Replay", { exact: true }).tap();

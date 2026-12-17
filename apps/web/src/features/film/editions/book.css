@@ -166,3 +166,23 @@
     animation: ink 1.4s 0.4s both;
   }
 }
+
+.birthday-memory-book.at-details .composition {
+  padding-block: 28px;
+}
+.birthday-memory-book .party-card {
+  padding: 0;
+}
+.birthday-memory-book .party-card h1 {
+  font: 600 clamp(38px, 10vw, 58px)/1 Caveat, cursive;
+}
+.birthday-memory-book .party-card small {
+  padding: 5px 9px;
+  background: repeating-linear-gradient(45deg, #d8a24766 0 4px, #f7d98188 4px 8px);
+  rotate: -3deg;
+}
+.birthday-memory-book .party-card .script-text {
+  font: 600 clamp(23px, 5vw, 28px)/1.32 Caveat, cursive;
+  border: none;
+  padding-top: 0;
+}

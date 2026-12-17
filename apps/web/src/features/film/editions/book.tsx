@@ -59,6 +59,7 @@ function Sunflower() {
 }
 function Book({ record, beat, act }: SceneProps) {
   if (record.type !== "BIRTHDAY") return null;
+  const invite = record.content.mode === "INVITATION";
   const {
     recipientName: name,
     senderName: sender,
@@ -75,9 +76,9 @@ function Book({ record, beat, act }: SceneProps) {
           onClick={act}
         >
           <span className="linen">
-            <span className="bookplate">The Memory Book</span>
+            <span className="bookplate">{invite ? "You’re invited" : "The Memory Book"}</span>
             <Sunflower />
-            <span className="for-name">for {name}</span>
+            <span className="for-name">{invite ? name + "’s birthday" : "for " + name}</span>
           </span>
         </button>
       );
@@ -87,7 +88,7 @@ function Book({ record, beat, act }: SceneProps) {
           <Sunflower />
           <small>{date ? writtenDate(date) : "A birthday keepsake"}</small>
           <h1>
-            Happy birthday,
+            {invite ? "Let’s celebrate" : "Happy birthday,"}
             <br />
             {name}!
           </h1>
@@ -106,7 +107,7 @@ function Book({ record, beat, act }: SceneProps) {
       return (
         <>
           <Sunflower />
-          <div className="dedication">{closingMessage || "All my love,"}</div>
+          <div className="dedication">{closingMessage || (invite ? "See you there," : "All my love,")}</div>
           <h1>{sender}</h1>
           <svg viewBox="0 0 200 25" width="180" aria-hidden="true">
             <path

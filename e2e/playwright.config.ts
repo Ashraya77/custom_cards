@@ -14,6 +14,11 @@ export default defineConfig({
   },
   projects: [
     {
+      name: "invitations",
+      testMatch: "invitations.spec.ts",
+      use: { browserName: "chromium", channel: process.env.CHROME_CHANNEL },
+    },
+    {
       name: "chromium",
       testMatch: "workflow.spec.ts",
       use: { browserName: "chromium", channel: process.env.CHROME_CHANNEL },

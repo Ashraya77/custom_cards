@@ -134,9 +134,24 @@ const registry: Record<
 };
 export function resolve(record: Celebration) {
   const template = registry[record.templateKey];
-  return template?.type === record.type
-    ? template.script(record.media.length)
-    : [];
+  if (template?.type !== record.type) return [];
+  const beats = template.script(record.media.length);
+  if (record.type !== "BIRTHDAY" || record.content?.mode !== "INVITATION")
+    return beats;
+
+  // Use the template's letter slot for the invitation, keeping its own
+  // photo order, transitions and finale. Skip the empty-gallery reflection.
+  const party = beats.filter((b) => b.scene !== "memory" || b.photo !== undefined);
+  const note = party.findIndex((b) => b.scene === "note" || b.scene === "letter");
+  const details = party[note]!;
+  const after = party[note + 1]!;
+  party[note - 1]!.cue = "Party details";
+  details.scene = "details";
+  details.label = "Party details";
+  if (after.scene === "memory") details.cue = "See the memories";
+  if (after.scene === "wish" || after.scene === "cake") details.cue = "Make a wish";
+  if (party.length !== beats.length) after.chapter = details.chapter + 1;
+  return party;
 }
 export type { Beat };
 export function writtenDate(value: string) {

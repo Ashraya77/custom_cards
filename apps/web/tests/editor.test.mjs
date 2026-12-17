@@ -15,6 +15,7 @@ test("A birthday needs a message, with optional blank fields omitted from JSON",
     message: "Happy birthday!",
   });
   assert.deepEqual(JSON.parse(JSON.stringify(result.data.content)), {
+    mode: "SURPRISE",
     recipientName: "Mia",
     senderName: "Ali",
     message: "Happy birthday!",

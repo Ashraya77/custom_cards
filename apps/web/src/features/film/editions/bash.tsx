@@ -39,6 +39,7 @@ function Balloon() {
 }
 function Party({ record, act, beat }: SceneProps) {
   if (record.type !== "BIRTHDAY") return null;
+  const invite = record.content.mode === "INVITATION";
   const {
     recipientName: name,
     senderName: sender,
@@ -55,9 +56,9 @@ function Party({ record, act, beat }: SceneProps) {
           onClick={act}
         >
           <span className="bash-title">
-            Hey,
+            {invite ? "You’re" : "Hey,"}
             <br />
-            {name}!
+            {invite ? "invited!" : name + "!"}
           </span>
           <Balloon />
           <span className="pop-tag">POP ME!</span>
@@ -67,12 +68,12 @@ function Party({ record, act, beat }: SceneProps) {
       return (
         <>
           <span className="party-label">
-            {date ? writtenDate(date) : "It’s your day!"}
+            {invite ? "Let’s celebrate!" : date ? writtenDate(date) : "It’s your day!"}
           </span>
           <h1>
-            <span>Happy</span>
-            <span>Birth</span>
-            <span>Day!</span>
+            <span>{invite ? "Birth" : "Happy"}</span>
+            <span>{invite ? "Day" : "Birth"}</span>
+            <span>{invite ? "Bash!" : "Day!"}</span>
           </h1>
           <span className="party-label">{name}</span>
         </>
@@ -133,7 +134,7 @@ function Party({ record, act, beat }: SceneProps) {
             ))}
           </div>
           <h1>Yay!</h1>
-          <p className="dedication">{closingMessage || "Here’s to you!"}</p>
+          <p className="dedication">{closingMessage || (invite ? "See you there!" : "Here’s to you!")}</p>
           <span className="party-label">From {sender}</span>
         </>
       );

@@ -4,17 +4,7 @@ const text = (max: number) => z.string().trim().min(1).max(max);
 export const idSchema = z.uuid().transform((id) => id.toLowerCase());
 export * from "./links.js";
 export const tokenSchema = z.string().regex(/^[a-zA-Z0-9_-]{43}$/);
-export const birthdayContent = z.strictObject({
-  recipientName: text(100),
-  senderName: text(100),
-  message: text(4000),
-  date: z.iso.date().optional(),
-  closingMessage: text(500).optional(),
-});
-
-export const weddingContent = z.strictObject({
-  coupleNames: z.tuple([text(100), text(100)]),
-  weddingDate: z.iso.date(),
+const eventFields = {
   time: z.iso.time({ precision: -1 }),
   timezone: text(100).refine((timeZone) => {
     try {
@@ -25,12 +15,32 @@ export const weddingContent = z.strictObject({
     }
   }, "Invalid timezone"),
   venue: text(300),
+  directionsUrl: z.url({ protocol: /^https?$/ }).max(2048).optional(),
+};
+export const birthdayFields = {
+  recipientName: text(100),
+  senderName: text(100),
+  message: text(4000),
+  date: z.iso.date().optional(),
+  closingMessage: text(500).optional(),
+};
+export const birthdayContent = z.discriminatedUnion("mode", [
+  // Previously saved birthday wishes have no mode.
+  z.strictObject({ ...birthdayFields, mode: z.literal("SURPRISE").optional() }),
+  z.strictObject({
+    ...birthdayFields,
+    mode: z.literal("INVITATION"),
+    eventDate: z.iso.date(),
+    ...eventFields,
+  }),
+]);
+
+export const weddingContent = z.strictObject({
+  coupleNames: z.tuple([text(100), text(100)]),
+  weddingDate: z.iso.date(),
+  ...eventFields,
   invitationMessage: text(4000),
   story: text(1500).optional(),
-  directionsUrl: z
-    .url({ protocol: /^https?$/ })
-    .max(2048)
-    .optional(),
 });
 
 const original = [

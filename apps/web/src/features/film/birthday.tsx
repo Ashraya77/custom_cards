@@ -26,6 +26,7 @@ function Birthday({
   wished: boolean;
 }) {
   if (record.type !== "BIRTHDAY") return null;
+  const invite = record.content.mode === "INVITATION";
   const {
     recipientName: name,
     senderName: sender,
@@ -37,7 +38,7 @@ function Birthday({
     case "gift":
       return (
         <>
-          <small className="overline">A little something for</small>
+          <small className="overline">{invite ? "You’re invited to celebrate" : "A little something for"}</small>
           <h1 className={"personal-name " + size(name)}>{name}</h1>
           <button
             className="open-object"
@@ -48,7 +49,7 @@ function Birthday({
             <span className="bloom" />
           </button>
           <div className="signed">
-            With love, <i>{sender}</i>
+            {invite ? "From" : "With love,"} <i>{sender}</i>
           </div>
         </>
       );
@@ -58,9 +59,9 @@ function Birthday({
           <Burst />
           {date && <small>{writtenDate(date)}</small>}
           <h1 className="headline">
-            Happy
+            {invite ? "Birthday" : "Happy"}
             <br />
-            <i>Birthday</i>
+            <i>{invite ? "Party" : "Birthday"}</i>
           </h1>
           <h2 className={"personal-name " + size(name)}>{name}</h2>
         </>
@@ -98,10 +99,10 @@ function Birthday({
           <Burst />
           <small>A wish for you</small>
           <h1 className="headline closing">
-            {closingMessage || "May it come true."}
+            {closingMessage || (invite ? "See you there!" : "May it come true.")}
           </h1>
           <div className="personal-name signed">
-            With love, <i>{sender}</i>
+            {invite ? "From" : "With love,"} <i>{sender}</i>
           </div>
         </>
       ) : (

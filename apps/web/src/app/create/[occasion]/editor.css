@@ -462,3 +462,62 @@
   font-size: 13px;
   color: #67534e;
 }
+
+.birthday-mode {
+  margin-bottom: 22px;
+}
+.birthday-mode > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.birthday-mode label {
+  cursor: pointer;
+  padding: clamp(12px, 3vw, 18px);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.birthday-mode label:has(:checked) {
+  border-color: var(--rose);
+  background: linear-gradient(135deg, #fff5ef, #f9e3e3);
+  box-shadow: inset 0 0 0 1px var(--rose);
+}
+.birthday-mode .mode-icon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--rose);
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.birthday-mode input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--rose);
+}
+.birthday-mode b {
+  font: 500 clamp(19px, 4.5vw, 24px)/1.12 var(--serif);
+}
+.birthday-mode label:has(:checked) b {
+  color: var(--rose);
+}
+.birthday-mode span, .party-intro {
+  font-size: 14px;
+  color: var(--sub);
+  line-height: 1.42;
+}
+.party-intro {
+  border-top: 1px solid var(--border);
+  margin-bottom: 14px;
+  padding-top: 18px;
+}
+@media (max-width: 380px) {
+  .party-intro + .duo { grid-template-columns: 1fr; gap: 0; }
+  .birthday-mode span { font-size: 13px; }
+}

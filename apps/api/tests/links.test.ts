@@ -57,6 +57,29 @@ describe("Personalized links", () => {
     expect(live.body.data.id).toBe(winner.id);
   });
 
+  it("publishes an invitation with a mode-specific link that survives event changes", async () => {
+    const draft = await create();
+    const content = {
+      mode: "INVITATION", recipientName: "Ari", senderName: "Sam",
+      message: "Please join us!", eventDate: "2032-05-22", time: "16:30",
+      timezone: "Asia/Kathmandu", venue: "The Garden",
+    };
+    const edit = (data: object) =>
+      api.patch(draft.path).set("Authorization", draft.auth).send({ content: data });
+    await edit({ ...content, venue: "" }).expect(400);
+    await edit(content).expect(200);
+    const slug = "ari-birthday-invitation";
+    await api.get(publicBase + slug).expect(404);
+    const published = await api.post(draft.path + "/publish")
+      .set("Authorization", draft.auth).expect(200);
+    expect(published.body.data.slug).toBe(slug);
+    const changed = { ...content, recipientName: "Arianna", time: "17:00" };
+    await edit(changed).expect(200);
+    const result = await api.get(publicBase + slug).expect(200);
+    expect(result.body.data.content).toEqual(changed);
+    await api.get(publicBase + "arianna-birthday-invitation").expect(404);
+  });
+
   it("keeps a previously published opaque identifier readable", async () => {
     const draft = await create();
     const slug = "ABC_def-0123456789ABCDEF";
