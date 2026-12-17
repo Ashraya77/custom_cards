@@ -1,0 +1,30 @@
+{
+  "name": "dearly",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "scripts": {
+    "dev": "pnpm prepare:apps && node scripts/dev.mjs",
+    "prepare:apps": "pnpm --filter @dearly/shared build && pnpm --filter @dearly/api generate",
+    "build": "pnpm prepare:apps && pnpm --filter './apps/*' run build",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm prepare:apps && pnpm -r run typecheck",
+    "test": "pnpm prepare:apps && pnpm --filter @dearly/web test && pnpm --filter @dearly/api test",
+    "e2e": "pnpm prepare:apps && pnpm --filter @dearly/api build && pnpm --filter @dearly/api exec tsx tests/run.ts --browser",
+    "db:migrate": "pnpm --filter @dearly/api exec prisma migrate deploy",
+    "db:dev": "pnpm --filter @dearly/api exec prisma migrate dev",
+    "db:studio": "pnpm --filter @dearly/api exec prisma studio",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

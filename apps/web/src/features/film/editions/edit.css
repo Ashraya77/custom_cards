@@ -1,0 +1,161 @@
+.film.wedding-editorial {
+  --display: "Bodoni Moda", Georgia, serif;
+  --arrive: cut-in;
+}
+.wedding-editorial .composition {
+  text-align: left;
+  align-items: flex-start;
+  gap: 22px;
+}
+.wedding-editorial .open-object {
+  text-align: left;
+  grid-template-columns: 100%;
+}
+.folio {
+  width: min(100%, 44dvh, 450px);
+  min-height: min(58dvh, 594px);
+  display: flex;
+  flex-direction: column;
+  background: #181716;
+  box-shadow: 8px 15px 32px #332e2636;
+  position: relative;
+  isolation: isolate;
+  color: #fffdf5;
+  padding: 5%;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.folio .portrait,
+.folio:after {
+  position: absolute;
+  inset: 0;
+  filter: grayscale(1);
+  z-index: -2;
+}
+.folio:after {
+  content: "";
+  background: linear-gradient(#0009, transparent 49%, #000a);
+  z-index: -1;
+}
+.running {
+  font: 500 3cqw/1.2 "DM Sans Variable";
+  display: flex;
+  justify-content: space-between;
+  letter-spacing: 0.14em;
+}
+.mast {
+  font: 400 41cqw/1 var(--display);
+  letter-spacing: -0.09em;
+  align-self: center;
+  padding-right: 0.08em;
+}
+.issue {
+  margin-top: auto;
+  padding: 42% 0 5%;
+  font: 400 12cqw/1.03 var(--display);
+  letter-spacing: -0.05em;
+  border-bottom: 1px solid;
+  margin-bottom: 6%;
+}
+.amp {
+  position: absolute;
+  top: 4%;
+  right: -12%;
+  font: italic 115cqw var(--serif);
+  color: var(--trim);
+  z-index: -1;
+}
+.wedding-editorial h1 {
+  font-size: clamp(54px, 15vw, 120px);
+  letter-spacing: -0.075em;
+}
+.wedding-editorial h1 em {
+  display: block;
+  margin-left: 26%;
+  color: var(--trim);
+  font: italic 400 0.66em var(--serif);
+}
+.side-rule {
+  width: 86%;
+  border-top: 1px solid;
+  align-self: flex-end;
+  padding-top: 13px;
+  text-align: right;
+  font: italic 22px var(--serif);
+}
+.wedding-editorial .script-text {
+  margin-left: 10%;
+  max-width: 90%;
+  font: 400 clamp(18px, 4vw, 23px)/1.65 "DM Sans Variable";
+}
+.wedding-editorial .script-text:first-letter {
+  float: left;
+  font: 400 3.7em/0.86 var(--display);
+  padding: 4px 8px 6px 0;
+}
+.wedding-editorial .event-card {
+  align-items: start;
+  padding: 0;
+}
+.wedding-editorial .event-card:before {
+  content: "03   /   EVENT NOTES";
+  font: 600 11px "DM Sans Variable";
+  letter-spacing: 0.24em;
+  border-bottom: 1px solid;
+  width: 100%;
+  padding-bottom: 18px;
+}
+.wedding-editorial .event-card small {
+  display: none;
+}
+.wedding-editorial .event-card h1 {
+  font-size: calc(0.99 * var(--size));
+}
+.wedding-editorial .print {
+  background: none;
+  box-shadow: none;
+  display: flex;
+  gap: 14px;
+  padding: 0;
+}
+.wedding-editorial .print.even {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+.wedding-editorial .mount img {
+  filter: grayscale(1) contrast(1.06);
+}
+.wedding-editorial figcaption {
+  writing-mode: vertical-rl;
+  border-left: 1px solid;
+  padding: 0 0 0 7px;
+}
+.wedding-editorial .continue-film {
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 11px;
+}
+.barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 1px,
+    transparent 1px 2px,
+    currentColor 2px 5px,
+    transparent 5px 7px,
+    currentColor 7px 9px,
+    transparent 9px 13px
+  );
+  height: 38px;
+  width: 105px;
+}
+@keyframes cut-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+    transform: translateX(10%);
+  }
+  to {
+    clip-path: inset(-15%);
+    transform: none;
+  }
+}

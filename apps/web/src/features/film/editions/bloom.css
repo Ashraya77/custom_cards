@@ -1,0 +1,148 @@
+.film.wedding-bloom {
+  --display: "Cormorant Garamond", Georgia, serif;
+  --arrive: sprout;
+  background:
+    radial-gradient(ellipse at 48% 43%, var(--stock), transparent 73%),
+    var(--ground);
+}
+.wedding-bloom:after {
+  inset: 84px 5% 100px;
+  max-width: 680px;
+  margin: auto;
+  border: 1px solid color-mix(in srgb, var(--tone) 33%, transparent);
+  border-radius: 50% 50% 12px 12px/26% 26% 12px 12px;
+}
+.wedding-bloom.ending:after {
+  bottom: 143px;
+}
+.wedding-bloom .composition {
+  padding: 64px 10%;
+}
+.wedding-bloom .open-object {
+  gap: 30px;
+  grid-template-columns: 100%;
+}
+.wedding-bloom .garden-names,
+.wedding-bloom h1,
+.wedding-bloom .event-card h1,
+.wedding-bloom .event-card h2 {
+  font: italic 500 clamp(36px, 11vw, 68px)/1.06 var(--display);
+  letter-spacing: -0.045em;
+}
+.wedding-bloom .duet {
+  font-size: clamp(46px, min(17vw, 11dvh), 98px);
+}
+.wedding-bloom .duet em {
+  font: italic 0.65em var(--display);
+  margin: 0.03em auto;
+}
+.garden-post {
+  width: 100%;
+  max-width: 376px;
+  aspect-ratio: 1.46;
+  position: relative;
+  display: block;
+  background: #d6ceae;
+  box-shadow: 4px 16px 24px #182f2133;
+  perspective: 760px;
+  margin-top: min(32%, 122px);
+  rotate: -5deg;
+}
+.garden-post:before,
+.garden-post:after,
+.garden-post .fold {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #fffef5, #eee3c8);
+  clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 100%, 0 100%);
+}
+.garden-post:after {
+  background: linear-gradient(150deg, #e1d8c2, #fffdf1);
+  clip-path: polygon(0 100%, 50% 37%, 100% 100%);
+}
+.garden-post .fold {
+  background: linear-gradient(#fffdf3, #e3d4b7);
+  clip-path: polygon(0 0, 100% 0, 50% 65%);
+  z-index: 2;
+}
+.post-seal {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  font: 36px/50px Georgia;
+  color: #fff2d7;
+  background: var(--trim);
+  width: 50px;
+  box-shadow:
+    0 0 0 2px #efc4a3,
+    0 0 0 5px var(--trim),
+    3px 5px 9px #4223;
+  z-index: 3;
+}
+.botany {
+  width: min(86%, 310px);
+  overflow: visible;
+  filter: drop-shadow(1px 3px 2px #2d422621);
+}
+.garden-post .botany {
+  position: absolute;
+  width: 111%;
+  max-width: none;
+  top: -67%;
+  left: -6%;
+  z-index: -1;
+}
+.wedding-bloom.at-note .botany,
+.wedding-bloom.at-finale .botany:last-child {
+  rotate: 180deg;
+  width: 60%;
+}
+.wedding-bloom .script-text {
+  font: italic 500 clamp(25px, 5vw, 36px)/1.35 var(--display);
+}
+.wedding-bloom .print {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.wedding-bloom .mount {
+  border-radius: 48% 48% 4px 4px/30% 30% 4px 4px;
+  outline: 1px solid var(--trim);
+  outline-offset: 7px;
+  max-height: 50dvh;
+}
+.wedding-bloom .mount img {
+  filter: saturate(0.82);
+}
+.wedding-bloom figcaption {
+  margin-top: 20px;
+}
+.wedding-bloom .event-card {
+  padding: 0;
+}
+@keyframes sprout {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+}
+@keyframes unfold-petal {
+  from {
+    transform: rotate(-50deg) scale(0.05);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .botany .blossom {
+    animation: unfold-petal 1s 0.24s both;
+  }
+  .botany > g:nth-child(2) .blossom {
+    animation-delay: 0.54s;
+  }
+  .botany > g:last-child .blossom {
+    animation-delay: 0.79s;
+  }
+}

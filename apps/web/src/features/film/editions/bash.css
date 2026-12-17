@@ -1,0 +1,170 @@
+.film.birthday-bash {
+  --display: "Bowlby One SC", sans-serif;
+  --arrive: stick-it;
+  background:
+    radial-gradient(circle, #30157d18 1.5px, transparent 1.6px) 0 0/16px 16px,
+    var(--ground);
+}
+.birthday-bash :is(.open-object, .composition) {
+  isolation: isolate;
+}
+.birthday-bash .open-object {
+  gap: 0;
+  grid-template-columns: 100%;
+}
+.birthday-bash :is(h1, .bash-title) {
+  font: 400 clamp(43px, min(14vw, 10vh), 92px)/0.97 var(--display);
+  text-shadow: 3px 4px var(--stock);
+  letter-spacing: -0.04em;
+  rotate: -6deg;
+}
+.birthday-bash .bash-title {
+  z-index: 2;
+  max-width: 100%;
+}
+.bash-title:before,
+.bash-title:after {
+  content: "✦";
+  font: 400 42px serif;
+  position: absolute;
+  left: -12%;
+  bottom: -20%;
+  color: var(--trim);
+}
+.bash-title:after {
+  left: 99%;
+  bottom: 70%;
+  font-size: 30px;
+}
+.balloon {
+  width: min(94%, 37dvh, 340px);
+  filter: drop-shadow(6px 6px 0 var(--tone));
+  rotate: 11deg;
+}
+.pop-tag,
+.party-label {
+  background: var(--stock);
+  border: 3px solid;
+  border-radius: 100px;
+  font: 800 clamp(17px, 4vw, 29px)/1.2 "DM Sans Variable";
+  padding: 9px 22px;
+  box-shadow: 4px 5px var(--tone);
+  rotate: 8deg;
+}
+.pop-tag {
+  position: absolute;
+  bottom: 9%;
+  right: 3%;
+  rotate: -12deg;
+}
+.birthday-bash h1 span {
+  display: block;
+  font-size: 1.27em;
+  letter-spacing: -0.06em;
+}
+.birthday-bash h1 span:nth-child(2) {
+  color: var(--trim);
+  rotate: 8deg;
+  -webkit-text-stroke: 2px var(--tone);
+  text-shadow: 4px 5px var(--tone);
+}
+.birthday-bash .script-text {
+  background: var(--stock);
+  width: 100%;
+  padding: 10%;
+  border-radius: 36px;
+  border: 3px solid;
+  box-shadow: 6px 8px var(--tone);
+  font: 700 clamp(21px, 4vw, 32px)/1.32 "DM Sans Variable";
+}
+.birthday-bash .cake-tap {
+  width: min(96%, 40dvh, 350px);
+}
+.cake-tap svg {
+  width: 100%;
+}
+.birthday-bash .print {
+  padding: 8px;
+  border: 3px solid;
+  border-radius: 32px;
+  box-shadow: 7px 9px;
+  rotate: 5deg;
+}
+.birthday-bash .print.even {
+  rotate: -6deg;
+}
+.birthday-bash .mount {
+  border-radius: 21px;
+  max-height: 50dvh;
+}
+.birthday-bash .print:before {
+  content: "✦";
+  position: absolute;
+  top: -34px;
+  left: -16px;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--trim);
+  -webkit-text-stroke: 2px var(--tone);
+  z-index: 2;
+}
+.birthday-bash figcaption {
+  padding: 15px 12px;
+}
+.birthday-bash.at-finale h1 {
+  font-size: min(27vw, 140px);
+  margin-block: 32px;
+}
+.birthday-bash .dedication {
+  color: inherit;
+  background: var(--ground);
+  padding: 4px;
+  font: 750 clamp(24px, 5vw, 36px)/1.1 "DM Sans Variable";
+}
+.party-rays {
+  position: absolute;
+  top: min(15dvh, 135px);
+  left: 50%;
+  z-index: -1;
+  pointer-events: none;
+}
+.party-rays b {
+  position: absolute;
+  transform-origin: 0 0;
+  width: 8px;
+  height: 23px;
+  transform: translateY(min(34vw, 145px));
+}
+@keyframes stick-it {
+  0% {
+    transform: scale(0.46) rotate(12deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.05) rotate(-2deg);
+  }
+}
+@keyframes floating-pop {
+  50% {
+    translate: 0 4%;
+    rotate: 5deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .balloon,
+  .cake-tap .flame {
+    animation: floating-pop 2s ease-in-out infinite;
+  }
+  .birthday-bash h1 span {
+    animation: stick-it 0.5s both;
+  }
+  .birthday-bash h1 span:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .birthday-bash h1 span:last-child {
+    animation-delay: 0.24s;
+  }
+  .party-rays {
+    animation: stick-it 0.65s 0.2s both;
+  }
+}

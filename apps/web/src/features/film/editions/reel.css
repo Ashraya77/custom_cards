@@ -1,0 +1,192 @@
+.film.birthday-film {
+  --display: "Bebas Neue", sans-serif;
+  --arrive: shutter;
+  background:
+    radial-gradient(
+      ellipse at 90% 5%,
+      color-mix(in srgb, var(--trim) 22%, transparent),
+      transparent 52%
+    ),
+    var(--ground);
+}
+.birthday-film:before {
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 135 135' width='135' height='135' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.5' d='M0 0h135v135H0z'/%3E%3C/svg%3E");
+  opacity: 0.22;
+}
+.birthday-film:after {
+  background: linear-gradient(
+    117deg,
+    transparent 35%,
+    #fff1 51%,
+    transparent 69%
+  );
+  clip-path: polygon(83% 0, 92% 0, 100% 100%, 0 94%);
+}
+.birthday-film .open-object {
+  grid-template-columns: 100%;
+  gap: clamp(23px, 5vh, 44px);
+}
+.strip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150%;
+  height: clamp(156px, 29vh, 335px);
+  background: #080704;
+  rotate: -9deg;
+  box-shadow: 0 8px 20px #0008;
+}
+.strip:before,
+.strip:after {
+  content: "";
+  position: absolute;
+  inset: 6px 0 auto;
+  height: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    #f3dcb4 0 8px,
+    transparent 8px 19px
+  );
+}
+.strip:after {
+  top: auto;
+  bottom: 6px;
+}
+.strip .portrait {
+  position: absolute;
+  inset: 21px 0;
+  filter: sepia(0.6) grayscale(0.5) brightness(0.6);
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+}
+.leader {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: min(18vh, 112px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid;
+  outline: 1px solid;
+  outline-offset: 6px;
+  font: 400 min(15vh, 92px)/1 "Bebas Neue";
+  background: conic-gradient(#fff4 0 23%, #0005 23%);
+  rotate: 9deg;
+}
+.leader:after {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  background:
+    linear-gradient(transparent 49%, #fff5 50%, transparent 51%),
+    linear-gradient(90deg, transparent 49%, #fff5 50%, transparent 51%);
+}
+.reel-title,
+.birthday-film h1 {
+  font: 400 clamp(66px, 19vw, 142px)/0.83 "Bebas Neue";
+  letter-spacing: -0.02em;
+}
+.reel-title i,
+.birthday-film .byline {
+  font: italic 360 0.62em/1 var(--serif);
+  letter-spacing: -0.045em;
+  color: var(--trim);
+}
+.birthday-film .byline {
+  font-size: clamp(28px, 7vw, 56px);
+}
+.birthday-film .composition {
+  overflow: clip;
+}
+.birthday-film.at-memory .composition {
+  width: 100%;
+  padding: 0;
+}
+.birthday-film.at-title h1 {
+  font-size: clamp(72px, 22vw, 148px);
+}
+.birthday-film .print {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  background: none;
+}
+.birthday-film .mount {
+  height: calc(
+    100dvh - 205px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  max-height: none;
+  aspect-ratio: auto;
+  background: #070605;
+}
+.birthday-film .mount img {
+  filter: sepia(0.19) contrast(1.08);
+}
+.birthday-film figcaption {
+  padding: 16px 6%;
+  font-family: monospace;
+}
+.birthday-film .script-text {
+  font: italic 360 clamp(23px, 5vw, 36px)/1.4 var(--serif);
+  padding-block: 1em;
+  border-block: 1px solid var(--trim);
+}
+.birthday-film .roll {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.birthday-film .roll h2 {
+  margin-bottom: 24px;
+}
+.birthday-film .continue-film {
+  border-radius: 0;
+  font: 600 14px monospace;
+}
+@keyframes shutter {
+  from {
+    clip-path: inset(50% 0);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes projection {
+  50% {
+    opacity: 0.26;
+    translate: -3%;
+  }
+}
+@keyframes credits {
+  from {
+    opacity: 0;
+    translate: 0 85px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .birthday-film:after {
+    animation: projection 5s infinite;
+  }
+  .birthday-film .roll {
+    animation: credits 1.9s ease-out both;
+  }
+  .birthday-film .strip {
+    animation: credits 1s both;
+  }
+}
+@media (min-width: 600px) {
+  .birthday-film.at-cover .open-object {
+    gap: clamp(16px, 3.2dvh, 35px);
+  }
+  .birthday-film.at-cover .reel-title {
+    font-size: clamp(60px, 11dvh, 120px);
+  }
+  .birthday-film.at-cover .byline {
+    font-size: clamp(24px, 4dvh, 46px);
+  }
+  .birthday-film.at-cover .strip {
+    rotate: -6deg;
+    height: clamp(130px, 26dvh, 300px);
+  }
+}

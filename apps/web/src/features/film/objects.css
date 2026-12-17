@@ -1,0 +1,99 @@
+.gift-object,
+.cake-object {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.stationery {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.56;
+  position: relative;
+  background: var(--shade);
+  box-shadow:
+    0 2px 4px #38251e30,
+    0 22px 35px -13px #371b1b66;
+  border-radius: 3px;
+  perspective: 950px;
+  container-type: inline-size;
+}
+.folds,
+.flap,
+.insert,
+.wax {
+  position: absolute;
+}
+.insert {
+  inset: 4% 4% 5%;
+  background: #fffcf1;
+  box-shadow:
+    inset 0 0 0 6px #fffcf1,
+    inset 0 0 0 7px #c1a373;
+  display: grid;
+  place-items: center;
+  font: italic 13cqw var(--serif);
+  color: #93682d;
+  z-index: 1;
+}
+.folds {
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(145deg, var(--wrap), var(--shade));
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+}
+.folds:after,
+.flap:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(117deg, #fff1 0 1px, transparent 1px 3px),
+    linear-gradient(var(--shade), var(--wrap));
+  clip-path: polygon(0 100%, 50% 37%, 100% 100%);
+}
+.flap {
+  inset: 0;
+  z-index: 3;
+  filter: drop-shadow(0 3px 2px #34190844);
+}
+.flap:before {
+  clip-path: polygon(0 0, 100% 0, 53% 55%, 50% 56%, 47% 55%);
+  background: linear-gradient(160deg, var(--wrap) 20%, var(--shade) 87%);
+}
+.wax {
+  z-index: 4;
+  top: 37%;
+  width: 22%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 48% 53% 51% 46%;
+  background: radial-gradient(
+    ellipse at 47% 48%,
+    var(--silk),
+    var(--wine) 54%,
+    var(--shine) 56%,
+    var(--silk) 60%,
+    var(--wine) 70%
+  );
+  box-shadow:
+    1px 4px 7px #28130852,
+    inset 1px 2px 2px #fff3;
+  rotate: -9deg;
+  color: #ffe7b9;
+  text-shadow: 0 1px 1px #45211c;
+  font: italic 4.5cqw var(--serif);
+}
+.demo .scene {
+  --wrap: #fff0d8;
+  --shade: #d3ac89;
+  --silk: #ae3544;
+  --shine: #f28677;
+  --wine: #74192f;
+}
+.demo .gift-object,
+.demo .stationery {
+  width: 74%;
+}

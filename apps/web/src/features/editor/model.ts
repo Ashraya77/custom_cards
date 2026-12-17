@@ -1,0 +1,112 @@
+import {
+  createSchema,
+  type Settings,
+  type Template,
+  type Celebration,
+  type Media,
+} from "@dearly/shared";
+
+export type Fields = {
+  recipientName: string;
+  senderName: string;
+  date: string;
+  first: string;
+  second: string;
+  weddingDate: string;
+  time: string;
+  timezone: string;
+  venue: string;
+  directionsUrl: string;
+  story: string;
+  ornaments: boolean;
+  message: string;
+  closingMessage: string;
+  theme: Settings["theme"];
+  music: boolean;
+};
+export type Picture = Pick<Media, "id" | "url" | "altText">;
+export function values(wedding: boolean, c?: Celebration): Fields {
+  const b = c?.type === "BIRTHDAY" ? c.content : null;
+  const w = c?.type === "WEDDING" ? c.content : null;
+  return {
+    recipientName: b?.recipientName ?? "",
+    senderName: b?.senderName ?? "",
+    date: b?.date ?? "",
+    first: w?.coupleNames[0] ?? "",
+    second: w?.coupleNames[1] ?? "",
+    weddingDate: w?.weddingDate ?? "",
+    time: w?.time ?? "",
+    timezone: w?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+    venue: w?.venue ?? "",
+    directionsUrl: w?.directionsUrl ?? "",
+    story: w?.story ?? "",
+    ornaments: c?.settings.ornaments ?? true,
+    message: b?.message ?? w?.invitationMessage ?? "",
+    closingMessage: b?.closingMessage ?? "",
+    theme: c?.settings.theme ?? (wedding ? "ivory" : "rose"),
+    music: c?.settings.music ?? false,
+  };
+}
+export function documentFor(t: Template, f: Fields) {
+  const wedding = t.type === "WEDDING";
+  return createSchema.safeParse({
+    type: t.type,
+    templateKey: t.id,
+    title: t.name,
+    settings: {
+      theme: f.theme,
+      music: f.music,
+      ...("ornaments" in t.customization ? { ornaments: f.ornaments } : {}),
+    },
+    content: wedding
+      ? {
+          coupleNames: [f.first, f.second],
+          weddingDate: f.weddingDate,
+          time: f.time,
+          timezone: f.timezone,
+          venue: f.venue,
+          directionsUrl: f.directionsUrl?.trim() || undefined,
+          invitationMessage: f.message,
+          story:
+            "story" in t.customization
+              ? f.story?.trim() || undefined
+              : undefined,
+        }
+      : {
+          recipientName: f.recipientName,
+          senderName: f.senderName,
+          message: f.message,
+          date: f.date || undefined,
+          closingMessage: f.closingMessage?.trim() || undefined,
+        },
+  });
+}
+export class RequestError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+export async function editor<T>(
+  path: string,
+  method = "GET",
+  body?: object,
+): Promise<T> {
+  const r = await fetch("/api/editor" + path, {
+    method,
+    cache: "no-store",
+    headers: { "X-Dearly": "editor", "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30000),
+  });
+  const result = await r.json();
+  if (!r.ok)
+    throw new RequestError(r.status, result.error?.message || "Request failed");
+  return result.data;
+}
+export function reason(e: unknown) {
+  return e instanceof RequestError
+    ? e.message
+    : "Connection interrupted. Please retry.";
+}

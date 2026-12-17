@@ -1,0 +1,41 @@
+{
+  "name": "@dearly/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "generate": "prisma generate",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "lint": "eslint src tests prisma.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx tests/run.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@dearly/shared": "workspace:*",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "express": "^5.0.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^9.0.0",
+    "multer": "^2.0.0",
+    "pg": "^8.0.0",
+    "pino": "^10.0.0",
+    "sharp": "^0.35.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.0",
+    "@types/express": "^5.0.0",
+    "@types/multer": "^2.0.0",
+    "@types/pg": "^8.0.0",
+    "@types/supertest": "^6.0.0",
+    "prisma": "7.10.1",
+    "supertest": "^7.0.0",
+    "tsx": "^4.0.0",
+    "vitest": "^5.0.0"
+  }
+}

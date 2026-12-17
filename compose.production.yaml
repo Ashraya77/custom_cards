@@ -1,0 +1,104 @@
+name: dearly-production
+x-api: &api
+  image: dearly-api:${RELEASE:-local}
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+  init: true
+  stop_grace_period: 25s
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dearly
+      POSTGRES_USER: dearly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a random hex password}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "dearly", "-d", "dearly"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    volumes:
+      - data:/var/lib/postgresql/data
+    networks: [db]
+  migrate:
+    <<: *api
+    command: ["node_modules/.bin/prisma","migrate","deploy"]
+    environment:
+      DATABASE_URL: &url postgresql://dearly:${POSTGRES_PASSWORD}@postgres:5432/dearly
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [db]
+  api:
+    <<: *api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *url
+      WEB_ORIGIN: ${PUBLIC_ORIGIN:?Set public HTTPS origin}
+      API_ORIGIN: ${PUBLIC_ORIGIN}
+      BEHIND_PROXY: "true"
+      STORAGE_DRIVER: r2
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:?required}
+      R2_BUCKET: ${R2_BUCKET:?required}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?required}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?required}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "node","-e","fetch('http://127.0.0.1:4000/api/v1/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+      start_interval: 2s
+      start_period: 30s
+    networks: [db,front]
+  web:
+    image: dearly-web:${RELEASE:-local}
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        PUBLIC_ORIGIN: ${PUBLIC_ORIGIN}
+    environment:
+      INTERNAL_API_ORIGIN: http://api:4000
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 25s
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/icon.svg').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+      start_interval: 2s
+      start_period: 30s
+    networks: [front]
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN}
+    restart: unless-stopped
+    depends_on:
+      web: {condition: service_healthy}
+    ports:
+      - "${HTTP_BIND:-80}:80"
+      - "${HTTPS_BIND:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - config:/config
+    healthcheck:
+      test: ["CMD", "caddy","validate","--config","/etc/caddy/Caddyfile"]
+      interval: 60s
+      start_period: 15s
+      start_interval: 2s
+      timeout: 10s
+    networks: [front]
+networks:
+  front:
+  db:
+    internal: true
+volumes:
+  data:
+  certs:
+  config:

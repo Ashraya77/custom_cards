@@ -1,0 +1,62 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CelebrationType {
+  BIRTHDAY
+  WEDDING
+}
+
+enum CelebrationStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Celebration {
+  id            String             @id @default(uuid()) @db.Uuid
+  slug          String             @unique @db.VarChar(24)
+  type          CelebrationType
+  templateKey   String
+  title         String
+  content       Json
+  settings      Json
+  status        CelebrationStatus  @default(DRAFT)
+  editTokenHash String             @db.Char(64)
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @db.Timestamptz(3)
+  publishedAt   DateTime?          @db.Timestamptz(3)
+  media         CelebrationMedia[]
+
+  @@index([status, publishedAt])
+}
+
+model CelebrationMedia {
+  id            String      @id @default(uuid()) @db.Uuid
+  celebrationId String      @db.Uuid
+  celebration   Celebration @relation(fields: [celebrationId], references: [id], onDelete: Cascade)
+  storageKey    String      @unique
+  mobileKey     String?     @unique
+  mimeType      String
+  size          Int
+  width         Int
+  height        Int
+  altText       String?
+  sortOrder     Int
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@unique([celebrationId, sortOrder])
+}
+
+// Survives a crash between writing/deleting an object and committing its metadata.
+model PendingDeletion {
+  storageKey String   @id
+  dueAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([dueAt])
+}
