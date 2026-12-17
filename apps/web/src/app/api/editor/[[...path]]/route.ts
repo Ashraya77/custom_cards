@@ -20,6 +20,7 @@ async function proxy(
     return fail(403, "Open the editor at " + process.env.WEB_ORIGIN);
   const valid = (value?: string) => idSchema.safeParse(value).success;
   const create = !parts.length && method === "POST";
+  const check = parts.length === 1 && id === "availability" && method === "POST";
   const photo = method === "GET" && operation === "media" && valid(key);
   const allowed =
     parts.length <= 3 &&
@@ -32,18 +33,19 @@ async function proxy(
         (photo ||
           (method === "PATCH" && (key === "reorder" || valid(key))) ||
           (method === "DELETE" && valid(key)))));
-  if (!create && !allowed) return fail(404, "Unknown editor request");
+  if (!create && !check && !allowed) return fail(404, "Unknown editor request");
   const auth = tokenSchema.safeParse(req.cookies.get("dearly-" + id)?.value);
-  if (!create && !auth.success)
+  if (allowed && !auth.success)
     return fail(401, "Draft access expired. Try the original browser.");
-  const path = photo ? "media/" + key : "celebrations/" + parts.join("/");
+  const path = check ? "links/availability"
+    : photo ? "media/" + key : "celebrations/" + parts.join("/");
   const upstream = new Headers();
   const ip = req.headers.get("x-dearly-ip");
   if (process.env.INTERNAL_API_ORIGIN && ip)
     upstream.set("X-Forwarded-For", ip);
   if (Number(req.headers.get("content-length")) > 11 * 1024 * 1024)
     return fail(413, "Upload too large");
-  if (!create) upstream.set("Authorization", "Bearer " + auth.data);
+  if (allowed) upstream.set("Authorization", "Bearer " + auth.data);
   const type = req.headers.get("content-type");
   if (type) upstream.set("content-type", type);
   try {

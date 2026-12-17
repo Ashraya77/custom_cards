@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { themes } from "../film/theme";
-import type { Celebration, Template } from "@dearly/shared";
+import { celebrationUrl, type Celebration, type Template } from "@dearly/shared";
 import { editor, reason } from "./model";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -105,7 +105,7 @@ export function DeleteCelebration({
   );
 }
 export function Success({ record: c }: { record: Celebration }) {
-  const url = process.env.WEB_ORIGIN + "/c/" + c.slug;
+  const url = celebrationUrl(process.env.WEB_ORIGIN!, c.slug!);
   const [message, notify] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const [, background, color] = themes[c.settings.theme];

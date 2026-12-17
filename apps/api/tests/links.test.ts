@@ -1,0 +1,69 @@
+import { afterAll, describe, expect, it } from "vitest";
+import request from "supertest";
+import { type CreatedCelebration } from "@dearly/shared";
+import { app } from "../src/app.js";
+import { db } from "../src/lib/db.js";
+import { env } from "../src/config/env.js";
+
+const name = process.env.DEARLY_TEST_DB ?? "";
+if (!/^dearly_test_[a-f0-9]{24}$/.test(name) ||
+    new URL(env.DATABASE_URL).pathname !== "/" + name || env.STORAGE_DRIVER !== "local") {
+  throw new Error("Run pnpm test to provision an isolated database");
+}
+const api = request(app);
+const prefix = "/api/v1";
+const base = prefix + "/celebrations";
+const publicBase = prefix + "/public/celebrations/";
+async function create() {
+  const res = await api.post(base).send({
+    type: "BIRTHDAY", title: "Birthday", templateKey: "birthday-bash",
+    content: { recipientName: "Ari", senderName: "Sam", message: "Happy birthday!" },
+  }).expect(201);
+  const record: CreatedCelebration = res.body.data;
+  return { ...record, path: base + "/" + record.id, auth: "Bearer " + record.editToken };
+}
+
+afterAll(async () => { await db.$disconnect(); });
+
+describe("Personalized links", () => {
+  it("checks without reserving, then handles concurrent claims atomically", async () => {
+    const a = await create();
+    const b = await create();
+    const slug = "our-special-day";
+    const check = (value: string) => api.post(prefix + "/links/availability").send({ slug: value });
+    const publish = (d: typeof a, value: string) =>
+      api.post(d.path + "/publish").set("Authorization", d.auth).send({ slug: value });
+    for (const value of ["a", "x".repeat(81), "Templates", "⚡"]) {
+      await check(value).expect(400);
+      await publish(a, value).expect(400);
+    }
+    await check(slug).expect(200, { data: { available: true } });
+    await check(slug).expect(200, { data: { available: true } });
+    const results = await Promise.all([publish(a, " Our -- Special DAY! "), publish(b, slug)]);
+    expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    expect(results.find(r => r.status === 409)?.body.error.code).toBe("SLUG_TAKEN");
+    const [winner, loser] = results[0]!.status === 200 ? [a, b] : [b, a];
+    await check(slug).expect(200, { data: { available: false, alternative: slug + "-2" } });
+    await publish(loser, slug).expect(409);
+    const draft = await api.get(loser.path).set("Authorization", loser.auth).expect(200);
+    expect(draft.body.data).toMatchObject({ status: "DRAFT", slug: null });
+    await publish(loser, slug + "-2").expect(200);
+    await publish(winner, slug).expect(200);
+    await publish(winner, "someone-else").expect(409);
+    await api.patch(winner.path).set("Authorization", winner.auth).send({ slug: "other" }).expect(400);
+    await api.patch(winner.path).send({ slug: "other" }).expect(401);
+    await api.post(winner.path + "/publish").send({ slug: "other" }).expect(401);
+    const live = await api.get(publicBase + slug).expect(200);
+    expect(live.body.data.id).toBe(winner.id);
+  });
+
+  it("keeps a previously published opaque identifier readable", async () => {
+    const draft = await create();
+    const slug = "ABC_def-0123456789ABCDEF";
+    await db.celebration.update({ where: { id: draft.id },
+      data: { status: "PUBLISHED", publishedAt: new Date(), slug } });
+    await api.get(publicBase + slug).expect(200);
+    await api.get(publicBase + slug.toLowerCase()).expect(404);
+  });
+
+});

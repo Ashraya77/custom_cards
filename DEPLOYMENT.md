@@ -28,7 +28,9 @@ curl -fsS https://celebrate.example.com/api/v1/health
 
 Substitute your domain in the probe. PostgreSQL 17 persists in the project's data volume. A one-shot container runs Prisma migrate deploy after database health succeeds. Its normal exit code is zero. The API waits for migrations, then Next and Caddy start in sequence. Prisma Client is generated while building. Never use migrate dev, reset or db push here. Keep the project name and data volume stable. Do not run down with volume removal.
 
-[Caddy proxying](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) preserves /api/v1/* for Express. Next handles /api/editor, /c/* and all pages. Caddy manages HTTPS and stores certificate state on persistent volumes. Keep app and database ports internal. Next uses [request-specific CSP nonces](https://nextjs.org/docs/app/guides/content-security-policy). Avoid caching HTML or overriding CSP on a proxy.
+[Caddy proxying](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) preserves /api/v1/* for Express. Next handles `/api/editor`, root-level personalized links, legacy `/c/*` links and the other pages. Keep the catch-all proxy to Next and avoid logging personal link paths. Caddy manages HTTPS and stores certificate state on persistent volumes. Keep app and database ports internal. Next uses [request-specific CSP nonces](https://nextjs.org/docs/app/guides/content-security-policy). Avoid caching HTML or overriding CSP on a proxy.
+
+Deploy the personalized link migration with the updated API and web builds during the same maintenance window. It preserves published identifiers and releases unused random draft identifiers. Older API builds expect a non-null draft slug.
 
 Verify the certificate, HTTP redirect, template list, creation, upload, preview and publication with non-personal test data. In a separate browser check the unlisted link and confirm direct access to unpublished media fails. Delete the record and verify both R2 objects disappear and the URL stops working. Check logs, disk space, memory, backup freshness and the PendingDeletion backlog regularly. Test resource limits on the target host.
 

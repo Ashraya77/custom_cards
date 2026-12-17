@@ -90,7 +90,8 @@ describe("Dearly API", () => {
     const { body } = await api.get(draft.path).set("Authorization", draft.auth).expect(200);
     expect(body.data).toMatchObject(birthday);
     expect(JSON.stringify(body)).not.toContain("editToken");
-    await api.get(publicBase + draft.slug).expect(404);
+    expect(draft.slug).toBeNull();
+    await api.get(publicBase + "happy-birthday-anu").expect(404);
   });
 
   it("protects every owner route and rejects a different valid token", async () => {
@@ -102,7 +103,7 @@ describe("Dearly API", () => {
       api.delete(a.path + "/media/" + randomUUID()), api.post(a.path + "/publish")]) {
       await req.set("Authorization", b.auth).expect(401);
     }
-    await api.get(publicBase + a.slug).expect(404);
+    await api.get(publicBase + "happy-birthday-anu").expect(404);
   });
 
   it("updates wedding content and merges settings without changing the occasion", async () => {
@@ -161,7 +162,8 @@ describe("Dearly API", () => {
     const published = await publish();
     expect(published.body.data.publishedAt).toBeTruthy();
     expect((await publish()).body.data.publishedAt).toBe(published.body.data.publishedAt);
-    const publicUrl = publicBase + draft.slug;
+    expect(published.body.data.slug).toBe("happy-birthday-anu");
+    const publicUrl = publicBase + published.body.data.slug;
     const { body } = await api.get(publicUrl).expect(200);
     expect(body.data).toMatchObject({ status: "PUBLISHED", media: [{ id: a.id, sortOrder: 0, altText: "Cake" }, { id: b.id, sortOrder: 1 }] });
     expect(JSON.stringify(body)).not.toMatch(/editToken|storageKey|R2_/);

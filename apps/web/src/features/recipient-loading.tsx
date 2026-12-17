@@ -1,4 +1,4 @@
-import { Heart } from "../../../components/ui";
+import { Heart } from "../components/ui";
 export default function Loading() {
   return (
     <div role="status" className="film-notice">

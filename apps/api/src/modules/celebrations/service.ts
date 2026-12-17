@@ -1,19 +1,22 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import {
   createSchema,
+  numberedSlug,
+  suggestSlug,
+  type Availability,
   type Celebration,
   type CelebrationData,
   type CreatedCelebration,
   type Media,
   type UpdateCelebration,
 } from "@dearly/shared";
-import type {
-  CelebrationMedia,
+import {
+  type CelebrationMedia,
   Prisma,
 } from "../../generated/prisma/client.js";
 import { db } from "../../lib/db.js";
 import { digest } from "../../middleware/owner.js";
-import { missing } from "../../middleware/errors.js";
+import { ApiFailure, missing } from "../../middleware/errors.js";
 import { storage } from "../../storage/index.js";
 import { cleanup } from "../../storage/cleanup.js";
 
@@ -73,7 +76,6 @@ export async function create(
   const row = await db.celebration.create({
     data: {
       ...data,
-      slug: randomBytes(18).toString("base64url"),
       editTokenHash: digest(editToken),
     },
     include,
@@ -103,17 +105,42 @@ export function update(id: string, patch: UpdateCelebration) {
   });
 }
 
-export function publish(id: string) {
-  return mutate(id, async (tx, row) => {
-    if (row.status === "PUBLISHED") return present(row);
-    return present(
-      await tx.celebration.update({
-        where: { id },
-        data: { status: "PUBLISHED", publishedAt: new Date() },
-        include,
-      }),
-    );
+export async function availability(slug: string): Promise<Availability> {
+  const options = [2, 3, 4, 5, 6, randomInt(10, 100), randomInt(100, 1000)]
+    .map((n) => numberedSlug(slug, n));
+  const rows = await db.celebration.findMany({
+    where: { status: "PUBLISHED", slug: { in: [slug, ...options] } },
+    select: { slug: true },
   });
+  const taken = new Set(rows.map((row) => row.slug));
+  return taken.has(slug)
+    ? { available: false, alternative: options.find((option) => !taken.has(option)) }
+    : { available: true };
+}
+
+export async function publish(id: string, requested?: string) {
+  try {
+    return await mutate(id, async (tx, row) => {
+      if (row.status === "PUBLISHED") {
+        if (requested && requested !== row.slug)
+          throw new ApiFailure(409, "LINK_FIXED", "Your published link cannot be changed.");
+        return present(row);
+      }
+      // The unique index decides the winner, even if two checks just succeeded.
+      const slug = requested ?? suggestSlug(editable(row).content);
+      return present(
+        await tx.celebration.update({
+          where: { id },
+          data: { slug, status: "PUBLISHED", publishedAt: new Date() },
+          include,
+        }),
+      );
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")
+      throw new ApiFailure(409, "SLUG_TAKEN", "That link is taken. Please choose another.");
+    throw error;
+  }
 }
 
 export async function remove(id: string) {

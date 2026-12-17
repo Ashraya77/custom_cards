@@ -74,10 +74,21 @@ for (const [key, palette] of Object.entries(editions)) {
       wedding ? "Asha" : "Maya",
     );
     await page.getByText("← Editor").click();
+    const suggestion = wedding ? "asha-and-dev-wedding" : "happy-birthday-maya";
+    await expect(page.locator("#slug")).toHaveValue(suggestion);
+    const feedback = page.locator("#link-feedback");
+    await expect(feedback).toHaveText(/Available|taken/);
+    if ((await feedback.textContent())?.includes("taken")) {
+      await expect(page.locator(".bar .btn")).toBeDisabled();
+      await feedback.getByRole("button", { name: "Use " + suggestion }).click();
+      await expect(feedback).toContainText("Available");
+    }
+    const chosen = await page.locator("#slug").inputValue();
+    expect(chosen).toMatch(new RegExp("^" + suggestion + "(-[0-9]+)?$"));
     await next();
     await expect(page.locator(".done input")).toBeVisible();
     const url = await page.locator(".done input").inputValue();
-    expect(url.startsWith(baseURL + "/c/")).toBe(true);
+    expect(url).toBe(baseURL + "/" + chosen);
     const guest = await browser.newContext({
       viewport: { width: 390, height: 844 },
       reducedMotion: "reduce",

@@ -26,12 +26,14 @@ export function proxy(request: NextRequest) {
     "Permissions-Policy",
     "microphone=(), camera=(), geolocation=()",
   );
-  if (/^\/(c|create|preview|manage)(\/|$)/.test(request.nextUrl.pathname)) {
+  const path = request.nextUrl.pathname;
+  const recipient = /^\/[^/]+\/?$/.test(path) && !/^\/(templates|privacy)\/?$/.test(path);
+  if (recipient || /^\/(c|create|preview|manage)(\/|$)/.test(path)) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     response.headers.set("Cache-Control", "private, no-store");
   }
   return response;
 }
 export const config = {
-  matcher: ["/((?!api/|_next/|icon.svg|share.png|.*\\.webp).*)"],
+  matcher: ["/((?!api/|_next/|icon\\.svg$|share\\.png$|.*\\.webp$).*)"],
 };

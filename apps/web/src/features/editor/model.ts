@@ -83,26 +83,29 @@ export function documentFor(t: Template, f: Fields) {
 }
 export class RequestError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) {
+  readonly code?: string;
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 export async function editor<T>(
   path: string,
   method = "GET",
   body?: object,
+  signal?: AbortSignal,
 ): Promise<T> {
   const r = await fetch("/api/editor" + path, {
     method,
     cache: "no-store",
     headers: { "X-Dearly": "editor", "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(30000),
+    signal: signal ?? AbortSignal.timeout(30000),
   });
   const result = await r.json();
   if (!r.ok)
-    throw new RequestError(r.status, result.error?.message || "Request failed");
+    throw new RequestError(r.status, result.error?.message || "Request failed", result.error?.code);
   return result.data;
 }
 export function reason(e: unknown) {

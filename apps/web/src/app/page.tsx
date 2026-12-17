@@ -3,7 +3,7 @@ import { Create, Action, Heart } from "../components/ui";
 import { HeroArt, Envelope } from "../components/art";
 import { Reveal } from "../components/movement";
 import { Occasions } from "../features/catalog";
-import Loading from "./loading";
+import Loading from "./templates/loading";
 
 function Steps() {
   return (

@@ -1,6 +1,9 @@
 import { Router, type RequestHandler } from "express";
-import { createSchema, slugSchema, updateSchema } from "@dearly/shared";
-import { send } from "../../middleware/errors.js";
+import type { ZodType } from "zod";
+import {
+  availabilitySchema, createSchema, lookupSlugSchema, publishSchema, updateSchema,
+} from "@dearly/shared";
+import { ApiFailure, missing, send } from "../../middleware/errors.js";
 import { requireOwner } from "../../middleware/owner.js";
 import { mediaRoutes } from "../media/routes.js";
 import * as celebrations from "./service.js";
@@ -20,12 +23,30 @@ celebrationRoutes.delete("/:id", async (_req, res) => {
   await celebrations.remove(res.locals.id);
   send(res, null);
 });
-celebrationRoutes.post("/:id/publish", async (_req, res) => {
-  send(res, await celebrations.publish(res.locals.id));
+
+function linkInput<T>(schema: ZodType<T>, body: unknown): T {
+  const result = schema.safeParse(body);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    throw new ApiFailure(400, "INVALID_SLUG",
+      issue?.path[0] === "slug" && issue.code !== "invalid_type"
+        ? issue.message : "Enter a valid link.");
+  }
+  return result.data;
+}
+celebrationRoutes.post("/:id/publish", async (req, res) => {
+  const { slug } = linkInput(publishSchema, req.body === undefined ? {} : req.body);
+  send(res, await celebrations.publish(res.locals.id, slug));
 });
 celebrationRoutes.use("/:id/media", mediaRoutes);
 
+export const checkAvailability: RequestHandler = async (req, res) => {
+  const { slug } = linkInput(availabilitySchema, req.body);
+  send(res, await celebrations.availability(slug));
+};
+
 export const publicCelebration: RequestHandler = async (req, res) => {
-  const slug = slugSchema.parse(req.params.slug);
-  send(res, await celebrations.get({ slug, status: "PUBLISHED" }));
+  const slug = lookupSlugSchema.safeParse(req.params.slug);
+  if (!slug.success) throw missing();
+  send(res, await celebrations.get({ slug: slug.data, status: "PUBLISHED" }));
 };

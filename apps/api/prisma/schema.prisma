@@ -20,7 +20,7 @@ enum CelebrationStatus {
 
 model Celebration {
   id            String             @id @default(uuid()) @db.Uuid
-  slug          String             @unique @db.VarChar(24)
+  slug          String?            @unique @db.VarChar(80)
   type          CelebrationType
   templateKey   String
   title         String

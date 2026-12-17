@@ -1,11 +1,8 @@
-import { z } from "zod";
-
-// Disable the code-generation probe before constructing schemas in CSP-protected browsers.
-if ("document" in globalThis) z.config({ jitless: true });
+import { z } from "./zod.js";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 export const idSchema = z.uuid().transform((id) => id.toLowerCase());
-export const slugSchema = z.string().regex(/^[a-zA-Z0-9_-]{24}$/);
+export * from "./links.js";
 export const tokenSchema = z.string().regex(/^[a-zA-Z0-9_-]{43}$/);
 export const birthdayContent = z.strictObject({
   recipientName: text(100),
@@ -260,7 +257,7 @@ export type Media = {
 };
 export type Celebration = CelebrationData & {
   id: string;
-  slug: string;
+  slug: string | null;
   status: "DRAFT" | "PUBLISHED";
   publishedAt: string | null;
   createdAt: string;

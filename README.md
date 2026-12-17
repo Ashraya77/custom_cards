@@ -27,7 +27,7 @@ The shared registry feeds the API, validates each occasion and palette, and driv
 - Enter the required details and a message. After 650 ms without a change the editor creates a valid draft. Later writes run in order. Continuing waits for a successful save. Reload in the same tab to resume the current step.
 - Add up to ten photos. Each upload shows browser transfer progress followed by server processing. Use the up and down buttons to change the cover and sequence. Save optional descriptions before continuing. Incomplete uploads need to be reselected after a reload.
 - Choose a palette and optionally enable music. The two original scores in `apps/web/src/features/film/audio.ts` use Web Audio oscillators. Sound starts only when the viewer chooses Sound on. No third-party recordings are used.
-- Review the draft at `/preview/[id]` in the original browser. Publishing creates a URL at `WEB_ORIGIN/c/[slug]`. Localhost links work on the originating computer only. For remote recipients both configured origins must be reachable and served over HTTPS.
+- Review the draft at `/preview/[id]` in the original browser. On Review, personalize the suggested link and wait for the availability check. Publishing creates a URL at `WEB_ORIGIN/[slug]`, such as `/happy-birthday-sarah` or `/ram-and-sita-wedding`. Localhost links work on the originating computer only. For remote recipients both configured origins must be reachable and served over HTTPS.
 
 ### Playing a celebration
 
@@ -35,7 +35,7 @@ Use the onscreen controls, swipe horizontally or use the left and right arrow ke
 
 The original birthday and Birthday Bash include a candle interaction. The original birthday has a reflection prompt when no photos are present. The six new designs skip an empty gallery. Wedding guests can jump directly to Details for directions, the local event time and a countdown. The countdown uses the wedding timezone and stops at the event time. No microphone or media permissions are needed.
 
-The template registry in `apps/web/src/features/film/plan.ts` maps template IDs to ordered chapters. Scene components, scoped GSAP timelines, theme styles, the single-image preload buffer, and audio playback live alongside it. The gift, cake, envelope and decorative artwork were created for Dearly in SVG and CSS. The music uses original note sequences synthesized locally with no samples or third-party recordings. Only user uploads appear as photographs in recipient scenes. The generic social metadata excludes the names, messages and photo URLs. Anyone with the published link can still read the celebration.
+The template registry in `apps/web/src/features/film/plan.ts` maps template IDs to ordered chapters. Scene components, scoped GSAP timelines, theme styles, the single-image preload buffer, and audio playback live alongside it. The gift, cake, envelope and decorative artwork were created for Dearly in SVG and CSS. The music uses original note sequences synthesized locally with no samples or third-party recordings. Only user uploads appear as photographs in recipient scenes. Social previews use generic titles, descriptions and artwork. Canonical and Open Graph URLs include the chosen slug, which may contain names. Anyone with the published link can still read the celebration.
 
 ### Draft access and storage
 
@@ -99,7 +99,7 @@ Tests use the local connection credentials to connect to the maintenance databas
 
 Prefix every path below with `/api/v1`. JSON successes use `{"data": ...}`. Errors use `{"error":{"code":"...","message":"...","fields":["..."]}}` with optional field paths. Creates and uploads return 201, other successes return 200, and deletes return null data. Invalid requests return 400, missing or wrong credentials 401, missing or unpublished resources 404, a full gallery 409, oversize bodies 413 and unsupported photos 415. The API limits JSON to 64 KiB and requests to 120 per IP per minute, returning 429 when exceeded.
 
-Creation returns `data.id`, `data.slug` and a single copy of `data.editToken`. Keep the token private. Owner requests require the header `Authorization: Bearer <editToken>`. The database stores only its SHA-256 digest. There is no account recovery. Share only the public slug URL. Publication is idempotent. Owner edits to an already published celebration are visible immediately.
+Creation returns `data.id`, a null `data.slug` and a single copy of `data.editToken`. Keep the token private. Owner requests require the header `Authorization: Bearer <editToken>`. The database stores only its SHA-256 digest. There is no account recovery. Share only the public slug URL. Publication is idempotent. Owner edits to an already published celebration are visible immediately.
 
 | Method | Path | Access | Input or result |
 | --- | --- | --- | --- |
@@ -113,7 +113,8 @@ Creation returns `data.id`, `data.slug` and a single copy of `data.editToken`. K
 | PATCH | `/celebrations/:id/media/reorder` | Owner | `{"mediaIds":["uuid1","uuid2"]}` with every current ID exactly once |
 | PATCH | `/celebrations/:id/media/:mediaId` | Owner | Set `altText` or send `{}` to clear it |
 | DELETE | `/celebrations/:id/media/:mediaId` | Owner | Delete a photo and compact the order |
-| POST | `/celebrations/:id/publish` | Owner | Set status and publication time |
+| POST | `/links/availability` | Public | Send `{"slug":"our-special-day"}`. Returns `available` and, if taken, a suggested `alternative` when available |
+| POST | `/celebrations/:id/publish` | Owner | Send `{"slug":"our-special-day"}` or omit the slug to use the name-based suggestion. Read the final `data.slug` from the response |
 | GET | `/public/celebrations/:slug` | Public | Published celebration or 404 |
 | GET | `/media/:mediaId` | Owner or published | Optimized WebP bytes, fetched from each media item's `url` |
 
@@ -170,6 +171,12 @@ Configuration references include the [Prisma 7 PostgreSQL guide](https://www.pri
 
 ## Publishing and privacy
 
+Public links use 3–80 lowercase ASCII letters, digits and single hyphens. The editor and API normalize spaces, accents and punctuation. Names that cannot be converted use a birthday or wedding fallback. Application paths, infrastructure names and static assets are reserved in `packages/shared/src/links.ts`. Update that list before adding new root routes.
+
+The editor checks after a 350 ms pause via `POST /api/editor/availability` and keeps manual choices in the current tab through preview and reload. Only a successful publish claims the address. If two people publish the same address, the unique database index lets one succeed and the other receives HTTP 409 (`SLUG_TAKEN`). The losing draft can use another address. Invalid choices return 400. Publication retries with the same address are safe. A different address on an already published record returns 409 (`LINK_FIXED`). Ordinary content edits cannot modify the address.
+
+Anyone who knows or guesses a link can view the celebration. Avoid sensitive details in addresses, which may appear in browser history or access logs. Existing `/c/[slug]` links redirect permanently when the identifier is a valid root slug. Older mixed-case or otherwise incompatible identifiers keep their original address and exact spelling. Both routes serve published records only.
+
 The success page includes a miniature, copy and device sharing where supported, a selectable fallback URL, editing and deletion. Visit My celebrations at `/manage` on the web origin in the original browser. It lists publications by locally remembered ID. Saved edits go live immediately at the same URL. Delete on Review or after publishing to revoke new requests and queue both photo sizes for removal. Anyone with the unlisted link can forward or save its contents. The privacy page at `/privacy` explains access, cookies, and removal. There is no recovery after losing the editing cookie.
 
 New uploads over 960 pixels on the longest side also get a 960-pixel WebP. Append `?size=mobile` to a media URL for that variant. Smaller and older uploads return the existing image. Each side of an input is limited to 16,000 pixels. Responses use private, no-store caching. Keep intermediate caches disabled for personal pages and media.
@@ -196,6 +203,6 @@ See [Deployment](DEPLOYMENT.md) for the two production images, Caddy routing, mi
 
 ## Limits and follow-up
 
-- The anonymous API allows 15 creation and 36 upload attempts within the 120 requests per IP each minute, excluding health checks. The API admits 12 concurrent uploads per process. Shared networks can hit these limits. Counters reset on restart. Distributed abuse, storage exhaustion and unwanted content are still possible. Monitor usage, pending deletions and error rates, and plan abuse reporting and takedown procedures before broad promotion.
+- The anonymous API allows 15 creation, 45 link availability and 36 upload attempts within the 120 requests per IP each minute, excluding health checks. The API admits 12 concurrent uploads per process. Shared networks can hit these limits. Counters reset on restart. Distributed abuse, storage exhaustion and unwanted content are still possible. Monitor usage, pending deletions and error rates, and plan abuse reporting and takedown procedures before broad promotion.
 - Abandoned drafts have no automated expiry. The cleanup worker handles interrupted writes and queued deletions. It does not expire saved celebrations. Cookie expiry can leave inaccessible drafts. Confirm a retention policy before scheduling any purges.
 - Local tests cover R2 request signing against a loopback fixture. Live R2 access, public TLS, off-host recovery and physical mobile sharing need environment-specific checks.

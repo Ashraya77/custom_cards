@@ -56,17 +56,20 @@ export async function runBrowser(testEnv: NodeJS.ProcessEnv) {
       if (!ok || web.exitCode !== null || api.exitCode !== null)
         throw Error("Test services unavailable");
     }
-    // Give each engine an independent IP rate-limit window on loopback.
+    // Give each full workflow an independent IP rate-limit window on loopback.
     // Keep the deployment limits enabled throughout the workflow.
-    for (const project of [
-      "chromium",
-      "firefox",
-      "birthday",
-      "wedding",
-      "metrics",
-    ]) {
+    const runs = [
+      ["chromium", "--grep", "Birthday$"],
+      ["chromium", "--grep-invert", "Birthday$"],
+      ["firefox", "--grep", "Birthday$"],
+      ["firefox", "--grep-invert", "Birthday$"],
+      ["birthday"],
+      ["wedding"],
+      ["metrics"],
+    ] as const;
+    for (const [index, [project, ...optionsForProject]] of runs.entries()) {
       if (project === "metrics" && process.env.MEASURE !== "1") break;
-      if (project !== "chromium") {
+      if (index > 0) {
         const stopped = once(api, "exit");
         api.kill();
         await stopped;
@@ -90,7 +93,8 @@ export async function runBrowser(testEnv: NodeJS.ProcessEnv) {
       else
         execFileSync(
           "node_modules/.bin/playwright",
-          ["test", "--config=e2e/playwright.config.ts", "--project=" + project],
+          ["test", "--config=e2e/playwright.config.ts", "--project=" + project,
+            ...optionsForProject],
           options,
         );
     }

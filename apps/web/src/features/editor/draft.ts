@@ -31,7 +31,10 @@ export function useDraft(template: Template, requested?: string) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState("On this device");
   const [published, setPublished] = useState<Celebration>();
-  const [live, setLive] = useState(false);
+  const [live, setLive] = useState<string | null>(null);
+  const [customSlug, setCustomSlug] = useState<string>();
+  // Keep the choice through preview and reload, without reserving it in the DB.
+  const choice = useRef<string | undefined>(undefined);
   const [uploading, setUploading] = useState(false);
   const id = useRef("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -49,8 +52,14 @@ export function useDraft(template: Template, requested?: string) {
         fields: dirty.current ? getValues() : undefined,
         id: id.current,
         uploads: unsaved.current,
+        customSlug: choice.current,
       }),
     );
+  }
+  function chooseSlug(value: string | undefined) {
+    choice.current = value;
+    setCustomSlug(value);
+    checkpoint();
   }
   function go(n: number) {
     current.current = n;
@@ -85,7 +94,9 @@ export function useDraft(template: Template, requested?: string) {
         if (record) {
           if (record.templateKey !== template.id) throw new Error();
           id.current = record.id;
-          setLive(record.status === "PUBLISHED");
+          setLive(record.slug);
+          choice.current = saved.customSlug;
+          setCustomSlug(saved.customSlug);
           setPhotos(privatePhotos(record));
           const initial = values(wedding, record);
           last.current = JSON.stringify(initial);
@@ -218,6 +229,8 @@ export function useDraft(template: Template, requested?: string) {
     pending,
     uploading,
     live,
+    customSlug,
+    chooseSlug,
     published,
     finish,
     restart,

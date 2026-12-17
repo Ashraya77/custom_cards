@@ -6,12 +6,14 @@ import { motion } from "motion/react";
 import { useWatch } from "react-hook-form";
 import {
   birthdayContent,
+  suggestSlug,
   type Template,
   type Celebration,
 } from "@dearly/shared";
 import { Heart, Arrow } from "../../components/ui";
 import { useDraft } from "./draft";
-import { documentFor, type Fields, editor, reason } from "./model";
+import { documentFor, type Fields, editor, reason, RequestError } from "./model";
+import { PublicLink, useAvailability } from "./public-link";
 import { Photos } from "./photos";
 import { PersonalStory } from "./story";
 import { Customize, Success, DeleteCelebration } from "./customize";
@@ -45,6 +47,11 @@ export function Wizard({
   } = form;
   const f = useWatch({ control: form.control }) as Fields;
   const wedding = template.type === "WEDDING";
+  const linkValue = d.customSlug ?? suggestSlug(wedding
+    ? { coupleNames: [f.first, f.second] }
+    : { recipientName: f.recipientName });
+  const choosing = step === 4 && !d.live && !d.published;
+  const check = useAvailability(linkValue, choosing);
   const [busy, setBusy] = useState(false);
   const [warning, warn] = useState("");
   const [editing, edit] = useState(false);
@@ -171,6 +178,7 @@ export function Wizard({
   }
   async function advance(action: "next" | "preview" | "publish") {
     if (lock.current || d.uploading) return;
+    if (action === "publish" && choosing && !check.available) return;
     warn("");
     if (!validate()) return;
     if (step === 0 && !editing) {
@@ -189,6 +197,7 @@ export function Wizard({
         const record = await editor<Celebration>(
           "/" + d.id.current + (d.live ? "" : "/publish"),
           d.live ? "GET" : "POST",
+          d.live ? undefined : { slug: check.slug },
         );
         d.finish(record);
       } else {
@@ -196,7 +205,8 @@ export function Wizard({
         edit(false);
       }
     } catch (e) {
-      warn(reason(e));
+      if (e instanceof RequestError && e.code === "SLUG_TAKEN") check.retry();
+      else warn(reason(e));
     } finally {
       lock.current = false;
       setBusy(false);
@@ -403,6 +413,13 @@ export function Wizard({
               {step === 3 && <Customize template={template} form={form} />}
               {step === 4 && (
                 <>
+                  <PublicLink
+                    live={d.live}
+                    value={linkValue}
+                    custom={d.customSlug !== undefined}
+                    choose={d.chooseSlug}
+                    check={check}
+                  />
                   {review.map((v, i) => (
                     <div key={i} className="summary">
                       <div>
@@ -476,7 +493,7 @@ export function Wizard({
             <button
               type="submit"
               className="btn"
-              disabled={busy || d.uploading}
+              disabled={busy || d.uploading || (choosing && !check.available)}
             >
               {busy
                 ? "Saving…"

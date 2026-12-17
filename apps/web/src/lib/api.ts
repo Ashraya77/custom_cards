@@ -2,7 +2,7 @@ import { headers as incoming } from "next/headers";
 import {
   healthSchema,
   idSchema,
-  slugSchema,
+  lookupSlugSchema,
   createSchema,
   updateSchema,
   reorderSchema,
@@ -73,10 +73,10 @@ export const api = {
     request<Celebration>(draft(id), "PATCH", token, updateSchema.parse(data)),
   delete: (id: string, token: string) =>
     request<null>(draft(id), "DELETE", token),
-  publish: (id: string, token: string) =>
-    request<Celebration>(draft(id) + "/publish", "POST", token),
+  publish: (id: string, token: string, slug?: string) =>
+    request<Celebration>(draft(id) + "/publish", "POST", token, { slug }),
   published: (slug: string) =>
-    request<Celebration>("/public/celebrations/" + slugSchema.parse(slug)),
+    request<Celebration>("/public/celebrations/" + lookupSlugSchema.parse(slug)),
   upload(id: string, token: string, file: File, fields: UploadFields = {}) {
     const form = new FormData();
     form.set("file", file);

@@ -33,10 +33,12 @@ try {
     },
   );
   if (!publication.ok()) throw Error("Could not publish performance fixture");
+  const { data: published } = await publication.json();
+  const recipient = "/" + published.slug;
   for (const path of [
     "/",
     "/create/birthday?template=birthday-cinematic",
-    "/c/" + data.slug,
+    recipient,
   ]) {
     const p = await b.newPage({ viewport: { width: 390, height: 844 } });
     const c = await p.context().newCDPSession(p);
@@ -56,7 +58,7 @@ try {
       .locator(
         path === "/"
           ? ".occasion.BIRTHDAY"
-          : path.startsWith("/c/")
+          : path === recipient
             ? ".open-object"
             : "form",
       )
@@ -88,7 +90,7 @@ try {
   for (let i = 0; i < 12; i++) {
     const t = performance.now();
     const response = await fetch(
-      "http://127.0.0.1:4011/api/v1/public/celebrations/" + data.slug,
+      "http://127.0.0.1:4011/api/v1/public/celebrations/" + published.slug,
     );
     if (!response.ok) throw Error("Public endpoint unavailable");
     await response.json();

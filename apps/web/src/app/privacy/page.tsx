@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export const metadata = { title: "Privacy" };
 export default function Privacy() {
   return (
@@ -13,8 +15,8 @@ export default function Privacy() {
       <h2>Who can see it</h2>
       <p>
         Drafts require an editing credential. Published links are unlisted.
-        Anyone who has a link can see the celebration, save photos or forward
-        the link. Search engines are asked not to index personal pages. This
+        Personalized addresses may be easier to guess. Anyone with a link
+        can see the celebration, save photos or forward the link. Search engines are asked not to index personal pages. This
         does not prevent sharing.
       </p>
       <h2>On this browser</h2>
@@ -28,9 +30,9 @@ export default function Privacy() {
       <h2>Removing a celebration</h2>
       <p>
         In the original browser, open{" "}
-        <a href="/manage" className="link">
+        <Link href="/manage" className="link">
           My celebrations
-        </a>
+        </Link>
         , choose Edit or delete, then Delete celebration. For a draft, use
         Delete celebration on Review. The public link stops working and stored
         photos are queued for removal. Copies people saved and any existing

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { Celebration } from "@dearly/shared";
+import { celebrationUrl, type Celebration } from "@dearly/shared";
 import { editor } from "../../features/editor/model";
 import Link from "next/link";
 export default function Saved() {
@@ -19,7 +19,7 @@ export default function Saved() {
         "Loading…"
       ) : items.length ? (
         items.map((c, i) =>
-          c ? (
+          c?.slug ? (
             <div className="saved-item" key={c.id}>
               <h2>
                 {c.type === "BIRTHDAY"
@@ -39,7 +39,7 @@ export default function Saved() {
               >
                 Edit or delete
               </Link>{" "}
-              · <a href={"/c/" + c.slug}>Open celebration</a>
+              · <a href={celebrationUrl(process.env.WEB_ORIGIN!, c.slug)}>Open celebration</a>
             </div>
           ) : (
             <p key={i}>

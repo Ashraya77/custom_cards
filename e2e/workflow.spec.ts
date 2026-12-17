@@ -39,7 +39,7 @@ for (const wedding of [false, true])
       });
       // Simulate a device that refuses sharing and clipboard access.
       await p.addInitScript(() => {
-        Object.defineProperty(navigator, "clipboard", { value: undefined });
+        Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
         Object.defineProperty(navigator, "share", {
           value: async ({ url }: ShareData) => {
             document.body.dataset.attemptedShare = url;
@@ -118,10 +118,39 @@ for (const wedding of [false, true])
       await p.locator(wedding ? "[value=garden]" : "[value=midnight]").check();
       await next();
       await expect(p.locator(".open-preview")).toBeVisible();
+      const slug = wedding ? "our-special-day" : "happy-birthday-ashraya";
+      const url = baseURL + "/" + slug;
+      const inputSlug = p.getByLabel("Personalize your link");
+      await expect(inputSlug).toHaveValue(wedding ? "jamie-and-river-wedding" : "happy-birthday-maya");
+      await inputSlug.fill("Privacy");
+      await expect(p.locator("#link-feedback")).toContainText("Dearly uses");
+      await expect(p.locator(".bar .btn")).toBeDisabled();
+      await inputSlug.fill(wedding ? " Our - Spécial Day! " : "Happy Birthday  Ashraya!");
+      await expect(p.locator("#link-feedback")).toContainText("Checking");
+      await inputSlug.blur();
+      await expect(inputSlug).toHaveValue(slug);
+      await expect(p.locator("#link-feedback")).toContainText("Available");
+      await p.getByLabel("Edit Details").click();
+      await fill(wedding ? "first" : "recipientName", wedding ? "Casey" : "Ashraya");
+      await next();
+      await expect(inputSlug).toHaveValue(slug);
       await p.reload();
       await expect(p.locator(".summary").last()).toContainText(
         wedding ? "Garden Romance" : "Midnight Magic",
       );
+      await expect(inputSlug).toHaveValue(slug);
+      await expect(p.locator("#link-preview")).toHaveText(url);
+      await expect(p.locator("#link-feedback")).toContainText("Available");
+      for (const width of [1440, 390, 320, 360]) {
+        await layout(p, width);
+        if (process.env.LINK_CAPTURE && browser.browserType().name() === "chromium") {
+          await p.evaluate(() => document.fonts.ready);
+          if (width === 1440)
+            await p.locator(".phone img").first().evaluate((img: HTMLImageElement) => img.decode());
+          await p.screenshot({ path: process.env.LINK_CAPTURE + "/" +
+            (wedding ? "wedding" : "birthday") + "-" + width + ".png" });
+        }
+      }
       await p.locator(".open-preview").click();
       await play(p, wedding);
       const id = p.url().split("/").pop();
@@ -133,6 +162,11 @@ for (const wedding of [false, true])
       const path = "/api/editor/" + id;
       const draft = (await (await p.request.get(path)).json()).data;
       expect(draft.editToken).toBeUndefined();
+      expect(draft.slug).toBeNull();
+      expect((await guest.request.get(url)).status()).toBe(404);
+      expect((await guest.request.post(path + "/publish", {
+        headers: { origin: baseURL!, "x-dearly": "editor" }, data: { slug },
+      })).status()).toBe(401);
       expect((await guest.request.get(path)).status()).toBe(401);
       expect(
         (
@@ -144,8 +178,8 @@ for (const wedding of [false, true])
       ).toBe(401);
       expect((await guest.request.get(draft.media[0].url)).status()).toBe(401);
       await p.getByText("← Editor").click();
+      await expect(inputSlug).toHaveValue(slug);
       await next();
-      const url = baseURL + "/c/" + draft.slug;
       await expect(p.locator(".done input")).toHaveValue(url);
       if (process.env.MEASURE === "1")
         await p.screenshot({
@@ -171,7 +205,22 @@ for (const wedding of [false, true])
             ),
           ),
       ).toBe(url);
-      const html = await (await guest.request.get(url)).text();
+      await p.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
+        });
+      });
+      await p.getByRole("button", { name: "Copy link" }).click();
+      await expect(p.locator("body")).toHaveAttribute("data-copied", url);
+      await expect(p.locator(".done [role=status]")).toContainText("Link copied");
+      const legacy = await guest.request.get("/c/" + slug, { maxRedirects: 0 });
+      expect(legacy.status()).toBe(308);
+      expect(new URL(legacy.headers().location!, baseURL).href).toBe(url);
+      const direct = await guest.request.get(url);
+      expect(direct.status()).toBe(200);
+      expect(direct.headers()["x-robots-tag"]).toContain("noindex");
+      expect(direct.headers()["cache-control"]).toContain("no-store");
+      const html = await direct.text();
       expect(html).toContain("og:image");
       expect(html).toContain("summary_large_image");
       expect(html).not.toContain("editTokenHash");
@@ -184,6 +233,7 @@ for (const wedding of [false, true])
       await expect(
         recipient.locator("meta[name=robots]").first(),
       ).toHaveAttribute("content", /noindex/);
+      await expect(recipient.locator('meta[property="og:url"]')).toHaveAttribute("content", url);
       const meta = await recipient
         .locator("meta")
         .evaluateAll((nodes) =>
@@ -201,7 +251,11 @@ for (const wedding of [false, true])
       ).toBeVisible({ timeout: 8000 });
       await layout(recipient, 430);
       await recipient.emulateMedia({ reducedMotion: "reduce" });
-      await p.getByText("Return to editing").click();
+      await p.locator(".done").getByRole("link", { name: "My celebrations" }).click();
+      await expect(p.getByText("Open celebration")).toHaveAttribute("href", url);
+      await p.getByText("Edit or delete").click();
+      await expect(p.locator(".link-preview")).toHaveText(url);
+      await expect(inputSlug).toHaveCount(0);
       await p.getByLabel("Edit Message").click();
       await fill("message", "Updated invitation");
       await next();
@@ -226,7 +280,10 @@ for (const wedding of [false, true])
     },
   );
 test("Invalid links and privacy", async ({ page }) => {
-  await page.goto("/c/invalid");
+  for (const path of ["/c/invalid", "/not-here-yet", "/bad--link", "/a", "/Not-Lowercase"]) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+  }
   await expect(page.locator(".film-notice")).toContainText("isn’t available");
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { name: "Privacy" })).toBeVisible();
