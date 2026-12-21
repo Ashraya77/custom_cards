@@ -89,7 +89,7 @@ export const templates = [
     name: "A Birthday to Remember",
     type: "BIRTHDAY",
     style: "Emotional, cinematic, photographic.",
-    customization,
+    customization: { ...customization, themes: ["rose", "midnight", "golden", "ivory", "garden", "royal"] },
   },
   {
     id: "wedding-elegance",
@@ -274,6 +274,9 @@ export type Celebration = CelebrationData & {
   updatedAt: string;
   media: Media[];
 };
+// The public player has no need for the creator's document identifiers.
+type Playback<T> = T extends Celebration ? Omit<T, "id" | "createdAt" | "updatedAt" | "publishedAt" | "title"> : never;
+export type FilmRecord = Playback<Celebration> & { id?: string };
 export type CreatedCelebration = Celebration & { editToken: string };
 export type Health = z.infer<typeof healthSchema>;
 export type ApiError = { code: string; message: string; fields?: string[] };

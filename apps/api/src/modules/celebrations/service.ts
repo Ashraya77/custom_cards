@@ -15,7 +15,7 @@ import {
   Prisma,
 } from "../../generated/prisma/client.js";
 import { db } from "../../lib/db.js";
-import { digest } from "../../middleware/owner.js";
+import { digest, type Owner } from "../../middleware/owner.js";
 import { ApiFailure, missing } from "../../middleware/errors.js";
 import { storage } from "../../storage/index.js";
 import { cleanup } from "../../storage/cleanup.js";
@@ -58,13 +58,17 @@ function present(row: Row): Celebration {
 
 // Serialize all writes per celebration, including concurrent uploads and deletion.
 export function mutate<T>(
-  id: string,
+  owner: Owner,
   action: (tx: Prisma.TransactionClient, row: Row) => Promise<T>,
 ) {
   return db.$transaction(async (tx) => {
+    const { id } = owner;
     await tx.$queryRaw`SELECT id FROM "Celebration" WHERE id = ${id}::uuid FOR UPDATE`;
     const row = await tx.celebration.findUnique({ where: { id }, include });
     if (!row) throw missing();
+    // Recovery can invalidate a session during image processing or lock waits.
+    if (owner.editTokenHash !== row.editTokenHash)
+      throw new ApiFailure(401, "UNAUTHORIZED", "Editing access has changed.");
     return action(tx, row);
   });
 }
@@ -84,15 +88,15 @@ export async function create(
 }
 
 export async function get(
-  where: { id: string } | { slug: string; status: "PUBLISHED" },
+  where: Owner | { slug: string; status: "PUBLISHED" },
 ) {
   const row = await db.celebration.findUnique({ where, include });
   if (!row) throw missing();
   return present(row);
 }
 
-export function update(id: string, patch: UpdateCelebration) {
-  return mutate(id, async (tx, row) => {
+export function update(owner: Owner, patch: UpdateCelebration) {
+  return mutate(owner, async (tx, row) => {
     const current = editable(row);
     const data = createSchema.parse({
       ...current,
@@ -100,7 +104,7 @@ export function update(id: string, patch: UpdateCelebration) {
       settings: { ...current.settings, ...patch.settings },
     });
     return present(
-      await tx.celebration.update({ where: { id }, data, include }),
+      await tx.celebration.update({ where: { id: owner.id }, data, include }),
     );
   });
 }
@@ -118,9 +122,9 @@ export async function availability(slug: string): Promise<Availability> {
     : { available: true };
 }
 
-export async function publish(id: string, requested?: string) {
+export async function publish(owner: Owner, requested?: string) {
   try {
-    return await mutate(id, async (tx, row) => {
+    return await mutate(owner, async (tx, row) => {
       if (row.status === "PUBLISHED") {
         if (requested && requested !== row.slug)
           throw new ApiFailure(409, "LINK_FIXED", "Your published link cannot be changed.");
@@ -130,7 +134,7 @@ export async function publish(id: string, requested?: string) {
       const slug = requested ?? suggestSlug(editable(row).content);
       return present(
         await tx.celebration.update({
-          where: { id },
+          where: { id: owner.id },
           data: { slug, status: "PUBLISHED", publishedAt: new Date() },
           include,
         }),
@@ -143,16 +147,44 @@ export async function publish(id: string, requested?: string) {
   }
 }
 
-export async function remove(id: string) {
-  const keys = await mutate(id, async (tx, row) => {
+export async function remove(owner: Owner) {
+  const keys = await mutate(owner, async (tx, row) => {
     const objects = row.media.flatMap(({ storageKey, mobileKey }) =>
       mobileKey
         ? [{ storageKey }, { storageKey: mobileKey }]
         : [{ storageKey }],
     );
     if (objects.length) await tx.pendingDeletion.createMany({ data: objects });
-    await tx.celebration.delete({ where: { id } });
+    await tx.celebration.delete({ where: { id: owner.id } });
     return objects.map((obj) => obj.storageKey);
   });
   if (keys.length) await cleanup(keys);
+}
+
+export function recoveryCode(owner: Owner, revoke: boolean) {
+  return mutate(owner, async (tx, row) => {
+    const code = revoke ? null : randomBytes(32).toString("base64url");
+    const expires = code ? new Date(Date.now() + 365 * 86400_000) : null;
+    await tx.celebration.update({
+      where: { id: row.id },
+      data: { recoveryHash: code && digest(code), recoveryExpiresAt: expires },
+    });
+    return code ? { code } : null;
+  });
+}
+
+// A single conditional update consumes the code and replaces the editing
+// credential. A second concurrent exchange cannot match the same row.
+export async function recover(code: string): Promise<CreatedCelebration> {
+  const editToken = randomBytes(32).toString("base64url");
+  const row = await db.celebration.update({
+    where: { recoveryHash: digest(code), recoveryExpiresAt: { gt: new Date() } },
+    data: { editTokenHash: digest(editToken), recoveryHash: null, recoveryExpiresAt: null },
+    include,
+  }).catch((error: unknown) => {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025")
+      throw new ApiFailure(401, "INVALID_CODE", "This code is incorrect, expired or already used.");
+    throw error;
+  });
+  return { ...present(row), editToken };
 }

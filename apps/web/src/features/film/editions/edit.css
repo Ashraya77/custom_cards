@@ -57,6 +57,11 @@
   border-bottom: 1px solid;
   margin-bottom: 6%;
 }
+.wedding-editorial[data-long] .folio .issue {
+  padding-top: 18%;
+  font-size: clamp(18px, 8cqw, 32px);
+  text-wrap: pretty;
+}
 .amp {
   position: absolute;
   top: 4%;

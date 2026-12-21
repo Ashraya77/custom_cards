@@ -11,7 +11,7 @@ function Edit({ record, beat, act }: SceneProps) {
     invitationMessage,
     story,
   } = record.content;
-  const [year, month, day] = weddingDate.split("-");
+  const [year, month, day] = weddingDate ? weddingDate.split("-") : ["YYYY", "MM", "DD"];
   switch (beat.scene) {
     case "cover":
       return (

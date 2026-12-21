@@ -17,6 +17,7 @@ function score(wedding: boolean) {
     next = ctx.currentTime + 0.05;
   function schedule() {
     if (document.hidden) return;
+    next = Math.max(next, ctx.currentTime);
     while (next < ctx.currentTime + 1.3) {
       const osc = ctx.createOscillator(),
         gain = ctx.createGain();

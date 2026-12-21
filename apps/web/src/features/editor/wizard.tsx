@@ -1,4 +1,5 @@
 "use client";
+import { AccessCode } from "./recovery";
 import { themes } from "../film/theme";
 import { useKeyboard } from "../../hooks/use-keyboard";
 import { useState, useRef } from "react";
@@ -15,7 +16,7 @@ import { useDraft } from "./draft";
 import { documentFor, type Fields, editor, reason, RequestError } from "./model";
 import { PublicLink, useAvailability } from "./public-link";
 import { Photos } from "./photos";
-import { PersonalStory } from "./story";
+import { LivePreview } from "./story";
 import { Customize, Success, DeleteCelebration } from "./customize";
 
 const steps = ["Details", "Message", "Photos", "Style", "Review"];
@@ -90,6 +91,7 @@ export function Wizard({
         {d.problem ? (
           <>
             <p role="alert">{d.problem}</p>
+            <button onClick={() => location.assign("/manage")}>Recover editing access</button>
             <button onClick={d.retry}>Retry</button>
             <button onClick={d.restart}>Start fresh</button>
           </>
@@ -107,7 +109,7 @@ export function Wizard({
   ) {
     const binding = register(name, {
       onChange: () => {
-        if (invitation && errors[name]) clearErrors(name);
+        if (errors[name]) clearErrors(name);
       },
     });
     return (
@@ -177,6 +179,7 @@ export function Wizard({
         message:
           name === "directionsUrl"
             ? "Enter a complete http or https address."
+            : name === "weddingDate" ? "Choose a valid wedding date."
             : name === "eventDate" ? "Choose a valid party date."
             : name === "time" ? "Choose a time for the event."
             : name === "timezone" ? "Choose the event’s local timezone."
@@ -205,7 +208,7 @@ export function Wizard({
     try {
       if (!(await d.save())) return;
       if (action === "preview") {
-        location.assign("/preview/" + d.id.current);
+        location.assign("/preview/" + d.id.current + (requested ? "?edit=1" : ""));
         return;
       }
       if (action === "publish") {
@@ -295,7 +298,10 @@ export function Wizard({
           </div>
           <div className="track">
             {steps.map((s, i) => (
-              <span key={s} className={i <= step ? "filled" : ""} />
+              <button key={s} type="button" className={i <= step ? "filled" : ""}
+                aria-label={"Go to " + s} aria-current={step === i ? "step" : undefined}
+                disabled={busy || d.uploading || i >= step}
+                onClick={() => { edit(step === 4 || editing); jump(i); }} />
             ))}
           </div>
           <motion.div
@@ -453,7 +459,7 @@ export function Wizard({
                   pending={d.pending}
                 />
               )}
-              {step === 3 && <Customize template={template} form={form} />}
+              {step === 3 && <Customize template={template} form={form} photoCount={photos.length} />}
               {step === 4 && (
                 <>
                   <PublicLink
@@ -475,7 +481,7 @@ export function Wizard({
                                 key={p.id}
                                 className="thumb"
                                 style={{
-                                  backgroundImage: "url(" + p.url + ")",
+                                  backgroundImage: "url(" + p.url + "?size=mobile)",
                                 }}
                               />
                             ))}
@@ -526,6 +532,7 @@ export function Wizard({
           {d.uploading && (
             <p role="status">Finish photo changes before continuing.</p>
           )}
+          {step === 4 && <AccessCode id={d.id.current} />}
           {step === 4 && (
             <DeleteCelebration id={d.id.current} template={template.id} />
           )}
@@ -551,13 +558,7 @@ export function Wizard({
             </button>
           </div>
         </form>
-        <aside>
-          <small>Live preview</small>
-          <div className="phone">
-            <PersonalStory live wedding={wedding} f={f} photos={photos} />
-          </div>
-          <p>{template.name}</p>
-        </aside>
+        <LivePreview template={template} fields={f} photos={photos} step={step} />
       </div>
     </div>
   );

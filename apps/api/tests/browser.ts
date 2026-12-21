@@ -59,6 +59,7 @@ export async function runBrowser(testEnv: NodeJS.ProcessEnv) {
     // Give each full workflow an independent IP rate-limit window on loopback.
     // Keep the deployment limits enabled throughout the workflow.
     const runs = [
+      ["access"],
       ["invitations"],
       ["chromium", "--grep", "Birthday$"],
       ["chromium", "--grep-invert", "Birthday$"],

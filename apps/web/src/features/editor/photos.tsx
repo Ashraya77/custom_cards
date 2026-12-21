@@ -67,6 +67,7 @@ export function Photos({
     setBusy(true);
     pending(true);
     setError("");
+    setNotice("");
     const failed = [...others];
     let list = photos;
     for (const j of queue) {
@@ -84,6 +85,7 @@ export function Photos({
         const m = await upload(path, j.file, (n) => update({ progress: n }));
         list = [...list, { ...m, url: "/api/editor" + path + "/" + m.id }];
         change(list);
+        setNotice(list.length + (list.length === 1 ? " photo ready" : " photos ready"));
         release(j);
         setJobs((old) => old.filter((a) => a.key !== j.key));
       } catch (e) {
@@ -124,6 +126,7 @@ export function Photos({
   async function action(fn: () => Promise<void>) {
     setBusy(true);
     setError("");
+    setNotice("");
     pending(true);
     try {
       await fn();
@@ -154,6 +157,7 @@ export function Photos({
     }
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       await editor(path + "/" + p.id, "PATCH", { altText });
       change(
@@ -185,7 +189,7 @@ export function Photos({
       <button
         type="button"
         className="drop"
-        disabled={locked}
+        disabled={locked || photos.length + jobs.length >= mediaLimits.count}
         onClick={() => picker.current?.click()}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
@@ -193,11 +197,11 @@ export function Photos({
           choose(e.dataTransfer.files);
         }}
       >
-        ＋ Add photos
+        {busy ? "Saving photos…" : "＋ Add photos"}
         <span>JPEG, PNG or WebP · 10 MB each · {photos.length}/10</span>
       </button>
       {error && <p role="alert">{error}</p>}
-      <div aria-live="polite" className="sr-only">
+      <div aria-live="polite" className="photo-status">
         {notice}
       </div>
       <AnimatePresence initial={false}>
@@ -316,8 +320,8 @@ export function Photos({
                 </>
               ) : (
                 <>
-                  <progress value={j.progress} max={100} />
-                  {j.progress === 100 ? "Optimizing…" : j.progress + "%"}
+                  <progress aria-label="Uploading photo" value={j.progress} max={100} />
+                  {j.progress === 100 ? "Preparing photo…" : j.progress + "%"}
                 </>
               )}
             </div>

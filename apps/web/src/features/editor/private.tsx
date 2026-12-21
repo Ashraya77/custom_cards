@@ -27,6 +27,7 @@ export function Private({ id }: { id: string }) {
         <>
           <p role="alert">{error}</p>
           <button onClick={() => location.reload()}>Retry</button>
+          <Link href="/manage">Recover editing access</Link>
           <Link href="/templates">Choose a template</Link>
         </>
       ) : (

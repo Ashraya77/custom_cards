@@ -117,8 +117,14 @@
   .edition .film-controls {
     padding: 4px 0;
   }
+  .edition.at-cover .composition {
+    padding-block: 12px;
+  }
+  .edition.at-cover:not(.birthday-bash) .open-object {
+    gap: 12px;
+  }
   .edition .composition {
-    padding-block: 32px;
+    padding-block: 16px;
   }
 }
 .edition[data-long]

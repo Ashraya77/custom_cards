@@ -30,9 +30,13 @@ Substitute your domain in the probe. PostgreSQL 17 persists in the project's dat
 
 [Caddy proxying](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) preserves /api/v1/* for Express. Next handles `/api/editor`, root-level personalized links, legacy `/c/*` links and the other pages. Keep the catch-all proxy to Next and avoid logging personal link paths. Caddy manages HTTPS and stores certificate state on persistent volumes. Keep app and database ports internal. Next uses [request-specific CSP nonces](https://nextjs.org/docs/app/guides/content-security-policy). Avoid caching HTML or overriding CSP on a proxy.
 
+Back up existing installations before deploying. Review committed SQL under `apps/api/prisma/migrations`. The fourth migration, `20261217010000_recovery_codes`, adds a nullable unique recovery digest and nullable expiry to Celebration. It leaves existing edit tokens, links, content and photos intact. The unique index can briefly block writes. Older records need their current editing session to issue a first code. Deploy the API and web builds together. The public response now omits private record metadata.
+
 Deploy the personalized link migration with the updated API and web builds during the same maintenance window. It preserves published identifiers and releases unused random draft identifiers. Older API builds expect a non-null draft slug.
 
-Verify the certificate, HTTP redirect, template list, creation, upload, preview and publication with non-personal test data. In a separate browser check the unlisted link and confirm direct access to unpublished media fails. Delete the record and verify both R2 objects disappear and the URL stops working. Check logs, disk space, memory, backup freshness and the PendingDeletion backlog regularly. Test resource limits on the target host.
+Verify the certificate, HTTP redirect, template list, creation, upload, preview and publication with non-personal test data. In a separate browser check the unlisted link and confirm direct access to unpublished media fails. Check canonical URLs and legacy redirects. Verify Secure, HttpOnly, SameSite Strict cookies scoped to `/api/editor`. Save a code, recover from My celebrations in the second browser, confirm the first browser cannot edit, then verify code reuse fails. Delete the record and verify both R2 objects disappear and the URL stops working. Keep request bodies, cookies, query strings and authorization headers out of logs. Stop with `dearly stop caddy web api` to allow in-flight work to drain. Confirm the API shutdown message with `dearly logs --tail=20 api` and restart with `dearly up -d --wait --wait-timeout 180`.
+
+Check logs, disk space, memory, backup freshness and the PendingDeletion backlog regularly. Test resource limits on the target host.
 
 ## Consistent backup
 
@@ -69,9 +73,9 @@ sha256sum -c "$archive.sha256"
 target="restore_$(date -u +%Y%m%d%H%M%S)"
 dearly exec -T postgres createdb -U dearly "$target"
 dearly exec -T postgres pg_restore -U dearly -d "$target" --exit-on-error --no-owner --no-privileges < "$archive"
-dearly exec -T postgres psql -U dearly -d "$target" -c 'SELECT count(*) FROM "Celebration"; SELECT count(*) FROM _prisma_migrations;'
+dearly exec -T postgres psql -U dearly -d "$target" -c 'SELECT count(*) FROM "Celebration"; SELECT count(*) FROM "CelebrationMedia"; SELECT count(*) FROM _prisma_migrations;'
 ```
 
 Restore objects to a new private bucket under the same keys. Point **both** migrate and api DATABASE_URL settings at the restored database in a protected Compose override. Use the matching bucket credentials and release. Validate unpublished access, photo ordering, deletion jobs and previously deleted links before reopening traffic. Avoid connecting a drill to live storage because the cleanup worker can delete objects.
 
-For upgrades, build under a new RELEASE, review migration SQL and take a paired backup. Keep writers stopped through schema changes. Run the first release up command to apply committed migrations. Keep the prior images and deployment files. If the schema remains compatible, restore the previous configuration and RELEASE and run up without rebuilding. For incompatible changes, keep traffic stopped and roll forward with a reviewed repair migration or switch to a verified paired restore. Reconcile writes and removals since the snapshot before cutover. Preserve the failed volume for investigation.
+For upgrades, build under a new RELEASE, review migration SQL and take a paired backup. Keep writers stopped through schema changes. Run the first release up command to apply committed migrations. Keep the prior images and deployment files. If the schema remains compatible, restore the previous configuration and RELEASE and run up without rebuilding. For incompatible changes, keep traffic stopped and roll forward with a reviewed repair migration or switch to a verified paired restore. Reconcile writes and removals since the snapshot before cutover. A restore can also revive replaced editing credentials and consumed or revoked codes. Reconcile those changes before accepting requests. Preserve the failed volume for investigation.

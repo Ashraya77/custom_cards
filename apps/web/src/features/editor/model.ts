@@ -25,8 +25,9 @@ export type Fields = {
   closingMessage: string;
   theme: Settings["theme"];
   music: boolean;
+  autoplay: boolean;
 };
-export type Picture = Pick<Media, "id" | "url" | "altText">;
+export type Picture = Media;
 export function values(wedding: boolean, c?: Celebration): Fields {
   const b = c?.type === "BIRTHDAY" ? c.content : null;
   const w = c?.type === "WEDDING" ? c.content : null;
@@ -51,6 +52,7 @@ export function values(wedding: boolean, c?: Celebration): Fields {
     closingMessage: b?.closingMessage ?? "",
     theme: c?.settings.theme ?? (wedding ? "ivory" : "rose"),
     music: c?.settings.music ?? false,
+    autoplay: c?.settings.autoplay ?? false,
   };
 }
 export function documentFor(t: Template, f: Fields) {
@@ -68,6 +70,7 @@ export function documentFor(t: Template, f: Fields) {
     settings: {
       theme: f.theme,
       music: f.music,
+      autoplay: f.autoplay,
       ...("ornaments" in t.customization ? { ornaments: f.ornaments } : {}),
     },
     content: wedding
@@ -120,6 +123,8 @@ export async function editor<T>(
   return result.data;
 }
 export function reason(e: unknown) {
+  if (e instanceof RequestError && e.status === 401 && e.code !== "INVALID_CODE")
+    return "Open My celebrations to recover access, or try your original browser.";
   return e instanceof RequestError
     ? e.message
     : "Connection interrupted. Please retry.";

@@ -1,4 +1,4 @@
-import type { Celebration, Template } from "@dearly/shared";
+import type { FilmRecord, Template } from "@dearly/shared";
 
 type Beat = {
   scene:
@@ -132,7 +132,7 @@ const registry: Record<
     ],
   },
 };
-export function resolve(record: Celebration) {
+export function resolve(record: FilmRecord) {
   const template = registry[record.templateKey];
   if (template?.type !== record.type) return [];
   const beats = template.script(record.media.length);
@@ -155,6 +155,7 @@ export function resolve(record: Celebration) {
 }
 export type { Beat };
 export function writtenDate(value: string) {
+  if (!value) return "Your wedding date";
   return new Date(value + "T12:00:00Z").toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",

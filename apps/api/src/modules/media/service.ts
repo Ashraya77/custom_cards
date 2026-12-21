@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { mediaLimits, type UploadFields } from "@dearly/shared";
 import { db } from "../../lib/db.js";
 import { ApiFailure, missing } from "../../middleware/errors.js";
-import { checkToken } from "../../middleware/owner.js";
+import { checkToken, type Owner } from "../../middleware/owner.js";
 import { storage } from "../../storage/index.js";
 import { cleanup } from "../../storage/cleanup.js";
 import { mutate, presentMedia } from "../celebrations/service.js";
@@ -42,10 +42,11 @@ async function optimize(file: Express.Multer.File) {
 }
 
 export async function upload(
-  id: string,
+  owner: Owner,
   file: Express.Multer.File | undefined,
   fields: UploadFields,
 ) {
+  const { id } = owner;
   if (!file)
     throw new ApiFailure(
       400,
@@ -78,7 +79,7 @@ export async function upload(
           .webp({ quality: 80 })
           .toBuffer(),
       );
-    return await mutate(id, async (tx, row) => {
+    return await mutate(owner, async (tx, row) => {
       if (row.media.length >= mediaLimits.count) {
         throw new ApiFailure(409, "MEDIA_LIMIT", "Photo limit reached");
       }
@@ -109,8 +110,9 @@ export async function upload(
   }
 }
 
-export function reorder(id: string, mediaIds: string[]) {
-  return mutate(id, async (tx, row) => {
+export function reorder(owner: Owner, mediaIds: string[]) {
+  return mutate(owner, async (tx, row) => {
+    const id = owner.id;
     const current = new Set(row.media.map((m) => m.id));
     if (
       mediaIds.length !== current.size ||
@@ -141,8 +143,9 @@ export function reorder(id: string, mediaIds: string[]) {
   });
 }
 
-export async function remove(id: string, mediaId: string) {
-  const key = await mutate(id, async (tx, row) => {
+export async function remove(owner: Owner, mediaId: string) {
+  const key = await mutate(owner, async (tx, row) => {
+    const id = owner.id;
     const media = row.media.find((m) => m.id === mediaId);
     if (!media) throw missing();
     const keys = media.mobileKey
@@ -182,8 +185,9 @@ export async function read(id: string, authorization?: string, mobile = false) {
   );
 }
 
-export function caption(id: string, mediaId: string, altText?: string) {
-  return mutate(id, async (tx, row) => {
+export function caption(owner: Owner, mediaId: string, altText?: string) {
+  return mutate(owner, async (tx, row) => {
+    const id = owner.id;
     if (!row.media.some((m) => m.id === mediaId)) throw missing();
     const result = await tx.celebrationMedia.update({
       where: { id: mediaId },

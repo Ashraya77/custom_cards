@@ -28,6 +28,8 @@ model Celebration {
   settings      Json
   status        CelebrationStatus  @default(DRAFT)
   editTokenHash String             @db.Char(64)
+  recoveryHash  String?            @unique @db.Char(64)
+  recoveryExpiresAt DateTime?       @db.Timestamptz(3)
   createdAt     DateTime           @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime           @updatedAt @db.Timestamptz(3)
   publishedAt   DateTime?          @db.Timestamptz(3)

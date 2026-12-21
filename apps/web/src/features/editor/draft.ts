@@ -17,10 +17,7 @@ export function useDraft(template: Template, requested?: string) {
   const form = useForm<Fields>({
     defaultValues: {
       ...values(wedding),
-      theme:
-        template.id === "birthday-cinematic"
-          ? "rose"
-          : template.customization.themes[0],
+      theme: template.customization.themes[0],
     },
   });
   const { reset, subscribe, getValues } = form;
@@ -71,6 +68,7 @@ export function useDraft(template: Template, requested?: string) {
     (c: Celebration) => {
       setPublished(c);
       localStorage.setItem("published:" + c.id, c.templateKey);
+      localStorage.removeItem("recovered:" + c.id);
       sessionStorage.removeItem(key);
       if (localStorage.getItem(key) === c.id) localStorage.removeItem(key);
     },
@@ -152,6 +150,7 @@ export function useDraft(template: Template, requested?: string) {
               settings: {
                 theme: data.settings.theme,
                 music: data.settings.music,
+                autoplay: data.settings.autoplay,
                 ornaments: data.settings.ornaments,
               },
             });

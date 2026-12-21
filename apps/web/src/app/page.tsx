@@ -10,7 +10,7 @@ function Steps() {
     <section className="wrap section" id="how">
       <h2>How it works</h2>
       <div className="steps">
-        {["Make it personal", "Create your surprise", "Share the magic"].map(
+        {["Pick a design", "Make it yours", "Share a link"].map(
           (label, i) => (
             <Reveal key={label}>
               <div className="mini" aria-hidden="true">
@@ -22,7 +22,7 @@ function Steps() {
                   <Envelope />
                 ) : (
                   <span className="bubble">
-                    A little something for you ♡<b>dearly / mia</b>
+                    A little something for you ♡<b>/happy-birthday-mia</b>
                   </span>
                 )}
               </div>
@@ -32,9 +32,9 @@ function Steps() {
               <p>
                 {
                   [
-                    "Choose a template and add your photos.",
-                    "Write a message and watch it come to life.",
-                    "Send one link. Let them open it anywhere.",
+                    "Play a sample and choose a style they’ll love.",
+                    "Add your photos, words and party details. Preview every scene.",
+                    "Choose a personal link and send it in your favorite chat.",
                   ][i]
                 }
               </p>
@@ -50,6 +50,7 @@ export default function Home() {
     <>
       <section className="wrap hero">
         <div className="lead">
+          <div className="eyebrow">Birthday &amp; wedding celebrations</div>
           <h1>
             Some moments
             <br /> deserve more
@@ -65,8 +66,8 @@ export default function Home() {
             </i>
           </h1>
           <p>
-            Create a birthday surprise, party invitation or wedding invitation.
-            <br /> Share a link. Make their day.
+            Turn your photos and words into an animated birthday surprise,
+            party invitation or wedding invitation. Share it with one personal link.
           </p>
           <div className="actions">
             <Create />
@@ -88,14 +89,7 @@ export default function Home() {
         </div>
       </section>
       <Steps />
-      <section className="section close">
-        <Heart />
-        <h2>
-          Give them something
-          <br /> they’ll <i>remember.</i>
-        </h2>
-        <Create />
-      </section>
+      <div className="last-action"><Create /></div>
     </>
   );
 }

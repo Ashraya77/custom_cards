@@ -86,8 +86,8 @@ for (const [key, palette] of Object.entries(editions)) {
     const chosen = await page.locator("#slug").inputValue();
     expect(chosen).toMatch(new RegExp("^" + suggestion + "(-[0-9]+)?$"));
     await next();
-    await expect(page.locator(".done input")).toBeVisible();
-    const url = await page.locator(".done input").inputValue();
+    await expect(page.getByLabel("Public link")).toBeVisible();
+    const url = await page.getByLabel("Public link").inputValue();
     expect(url).toBe(baseURL + "/" + chosen);
     const guest = await browser.newContext({
       viewport: { width: 390, height: 844 },

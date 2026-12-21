@@ -16,6 +16,7 @@ async function play(p: Page, wedding: boolean) {
   await expect(p.locator(".script-text")).toContainText("Our <special> day");
   await p.locator(".continue-film").click();
   await expect(p.locator(".print img")).toBeVisible();
+  await expect(p.locator(".pause")).toHaveCount(0);
   await p.locator(".continue-film").click();
   await expect(p.locator('.print img[alt="Cake"]')).toBeVisible();
   await p.locator(".continue-film").click();
@@ -56,7 +57,8 @@ for (const wedding of [false, true])
       await p.locator("article .btn").first().click();
       await p.locator(".demo").focus();
       await p.keyboard.press("Enter");
-      await expect(p.locator(".demo .story")).toBeVisible();
+      await expect(p.locator('.film[aria-busy="false"] .open-object')).toBeVisible();
+      await p.getByText("← Back").click();
       await p.locator(".detail .btn").click();
       await expect(p.locator("form")).toBeVisible();
       for (const width of [1360, 768, 430, 390, 360]) await layout(p, width);
@@ -96,7 +98,7 @@ for (const wedding of [false, true])
       const input = p.locator("[type=file]");
       await input.setInputFiles([file("birthday"), file("wedding")]);
       await p.getByLabel("Move photo 2 up").click();
-      await expect(p.locator(".sr-only")).toContainText("position 1");
+      await expect(p.locator(".photo-status")).toContainText("position 1");
       await input.setInputFiles({
         name: "bad.png",
         mimeType: "image/png",
@@ -116,7 +118,15 @@ for (const wedding of [false, true])
         "style",
         first!,
       );
+      await layout(p, 1024);
+      const phone = p.frameLocator("iframe.phone");
+      const previewPhoto = phone.locator(".print img");
+      await expect(previewPhoto).toBeVisible();
+      await previewPhoto.evaluate((img: HTMLImageElement) => img.decode());
       await next();
+      const autoplay = p.getByLabel("Advance photos automatically");
+      await expect(autoplay).not.toBeChecked();
+      if (!wedding) await autoplay.check();
       await p.locator(wedding ? "[value=garden]" : "[value=midnight]").check();
       await next();
       await expect(p.locator(".open-preview")).toBeVisible();
@@ -143,12 +153,12 @@ for (const wedding of [false, true])
       await expect(inputSlug).toHaveValue(slug);
       await expect(p.locator("#link-preview")).toHaveText(url);
       await expect(p.locator("#link-feedback")).toContainText("Available");
-      for (const width of [1440, 390, 320, 360]) {
+      for (const width of [1440, 1024, 768, 430, 390, 320, 360]) {
         await layout(p, width);
         if (process.env.LINK_CAPTURE && browser.browserType().name() === "chromium") {
           await p.evaluate(() => document.fonts.ready);
           if (width === 1440)
-            await p.locator(".phone img").first().evaluate((img: HTMLImageElement) => img.decode());
+            await expect(phone.locator(".open-object")).toBeVisible();
           await p.screenshot({ path: process.env.LINK_CAPTURE + "/" +
             (wedding ? "wedding" : "birthday") + "-" + width + ".png" });
         }
@@ -182,7 +192,7 @@ for (const wedding of [false, true])
       await p.getByText("← Editor").click();
       await expect(inputSlug).toHaveValue(slug);
       await next();
-      await expect(p.locator(".done input")).toHaveValue(url);
+      await expect(p.getByLabel("Public link")).toHaveValue(url);
       if (process.env.MEASURE === "1")
         await p.screenshot({
           path: `/tmp/success-${wedding}.jpg`,
@@ -193,14 +203,14 @@ for (const wedding of [false, true])
         "data-attempted-share",
         url,
       );
-      await expect(p.locator(".done [role=status]")).toContainText(
+      await expect(p.locator(".done > [role=status]")).toContainText(
         "Link selected",
       );
       await p.getByRole("button", { name: "Copy link" }).click();
       expect(
         await p
-          .locator(".done input")
-          .evaluate((element: HTMLInputElement) =>
+          .getByLabel("Public link")
+          .evaluate((element: HTMLTextAreaElement) =>
             element.value.slice(
               element.selectionStart ?? 0,
               element.selectionEnd ?? 0,
@@ -214,7 +224,7 @@ for (const wedding of [false, true])
       });
       await p.getByRole("button", { name: "Copy link" }).click();
       await expect(p.locator("body")).toHaveAttribute("data-copied", url);
-      await expect(p.locator(".done [role=status]")).toContainText("Link copied");
+      await expect(p.locator(".done > [role=status]")).toContainText("Link copied");
       const legacy = await guest.request.get("/c/" + slug, { maxRedirects: 0 });
       expect(legacy.status()).toBe(308);
       expect(new URL(legacy.headers().location!, baseURL).href).toBe(url);
@@ -259,6 +269,16 @@ for (const wedding of [false, true])
         recipient.locator(wedding ? ".at-couple" : ".at-birthday"),
       ).toBeVisible({ timeout: 8000 });
       await layout(recipient, 430);
+      await recipient.locator(".continue-film").click();
+      await recipient.locator(".continue-film").click();
+      await expect(recipient.locator(".print img")).toBeVisible();
+      if (wedding) {
+        await expect(recipient.locator(".pause")).toHaveCount(0);
+      } else {
+        await recipient.getByLabel("Pause photos").click();
+        await recipient.getByLabel("Resume photos").click();
+        await expect(recipient.locator('.print img[alt="Cake"]')).toBeVisible({ timeout: 10000 });
+      }
       await recipient.emulateMedia({ reducedMotion: "reduce" });
       await p.locator(".done").getByRole("link", { name: "My celebrations" }).click();
       await expect(p.getByText("Open celebration")).toHaveAttribute("href", url);
@@ -269,7 +289,7 @@ for (const wedding of [false, true])
       await fill("message", "Updated invitation");
       await next();
       await next();
-      await expect(p.locator(".done input")).toHaveValue(url);
+      await expect(p.getByLabel("Public link")).toHaveValue(url);
       await recipient.reload();
       await recipient.locator(".open-object").click();
       await recipient.locator(".continue-film").click();

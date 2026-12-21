@@ -167,9 +167,9 @@ export function Cake() {
             key={i}
             transform={
               "translate(" +
-              (170 + 110 * Math.cos(a)) +
+              (170 + 110 * Math.cos(a)).toFixed(3) +
               " " +
-              (147 + 24 * Math.sin(a)) +
+              (147 + 24 * Math.sin(a)).toFixed(3) +
               ")"
             }
           >

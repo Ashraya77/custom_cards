@@ -20,11 +20,12 @@ export default function Gallery({
   const [state, set] = useState("loading");
   const mount = useRef<HTMLDivElement>(null);
   const [attempt, retry] = useState(0);
+  const { url, altText, width, height } = photo;
   useLayoutEffect(() => {
-    const image = media.take(photo.url);
-    image.alt = photo.altText ?? "";
-    image.width = photo.width;
-    image.height = photo.height;
+    const image = media.take(url);
+    image.alt = altText ?? "";
+    image.width = width;
+    image.height = height;
     mount.current!.append(image);
     function finish() {
       if (image.naturalWidth) {
@@ -42,7 +43,7 @@ export default function Gallery({
       image.remove();
       image.removeAttribute("src");
     };
-  }, [attempt, media, photo, loaded]);
+  }, [attempt, media, url, width, height, altText, loaded]);
   return (
     <figure
       className={

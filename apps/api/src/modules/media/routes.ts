@@ -48,27 +48,27 @@ const capacity: RequestHandler = (_req, res, next) => {
 mediaRoutes.post("/", capacity, photo, async (req, res) => {
   send(
     res,
-    await media.upload(res.locals.id, req.file, uploadSchema.parse(req.body)),
+    await media.upload(res.locals.owner, req.file, uploadSchema.parse(req.body)),
     201,
   );
 });
 mediaRoutes.patch("/reorder", async (req, res) => {
   const { mediaIds } = reorderSchema.parse(req.body);
-  send(res, await media.reorder(res.locals.id, mediaIds));
+  send(res, await media.reorder(res.locals.owner, mediaIds));
 });
 mediaRoutes.patch("/:mediaId", async (req, res) => {
   const { altText } = uploadSchema.parse(req.body);
   send(
     res,
     await media.caption(
-      res.locals.id,
+      res.locals.owner,
       idSchema.parse(req.params.mediaId),
       altText,
     ),
   );
 });
 mediaRoutes.delete("/:mediaId", async (req, res) => {
-  await media.remove(res.locals.id, idSchema.parse(req.params.mediaId));
+  await media.remove(res.locals.owner, idSchema.parse(req.params.mediaId));
   send(res, null);
 });
 

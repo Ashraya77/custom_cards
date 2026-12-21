@@ -19,7 +19,7 @@ export default async function Sample({
     title: t.name,
     settings: {
       music: true,
-      theme: t.id === "birthday-cinematic" ? "rose" : t.customization.themes[0],
+      theme: t.customization.themes[0],
     },
     content: wedding
       ? {

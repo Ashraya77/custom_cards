@@ -65,17 +65,23 @@
 .track {
   display: flex;
   gap: 6px;
-  margin: 10px 0 32px;
+  margin: 0 0 22px;
 }
-.track span {
-  height: 4px;
-  background: #eae1dd;
+.studio .track button {
+  padding-block: 10px;
+  opacity: 1;
   flex: 1;
+}
+.track button::before {
+  width: 100%;
+  content: "";
+  display: block;
+  height: 4px;
   border-radius: 3px;
+  background: #eae1dd;
 }
-.track .filled {
-  background: var(--rose);
-}
+.track .filled::before { background: var(--rose); }
+.track button:enabled:hover::before { background: #76233a; }
 .studio h1 {
   font-size: clamp(35px, 4vw, 52px);
 }
@@ -176,15 +182,6 @@
   border-radius: 39px;
   border: 7px solid #362e2a;
   box-shadow: 0 16px 34px #51282831;
-}
-.phone .personal {
-  padding-top: 32px;
-}
-.phone h2 {
-  font-size: 35px;
-}
-.phone .letter {
-  font-size: 18px;
 }
 .count {
   text-align: right;
@@ -328,6 +325,25 @@
   text-align: center;
   padding: 14vh 20px;
 }
+.photo-status:not(:empty) {
+  padding-top: 12px;
+  font-size: 14px;
+  color: var(--rose);
+}
+.studio.done textarea[aria-label="Public link"] {
+  field-sizing: content;
+  overflow-wrap: anywhere;
+  background: #fffdf9;
+  border: 1px solid var(--rose);
+  padding: 16px;
+  color: var(--rose);
+  font-weight: 650;
+  text-align: center;
+}
+.studio.done textarea[aria-label="Public link"]:focus {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
 .done .heart {
   width: 68px;
   margin: 0 auto 20px;
@@ -362,12 +378,13 @@
     min-height: calc(100dvh - 82px - env(safe-area-inset-top));
   }
   .track {
-    margin-bottom: 23px;
+    margin-bottom: 13px;
   }
   .intro {
     margin-bottom: 22px;
   }
   .bar {
+    padding-block: 7px calc(7px + env(safe-area-inset-bottom));
     margin-top: auto;
   }
   .bar .btn {

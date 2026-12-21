@@ -1,4 +1,4 @@
-import type { Celebration } from "@dearly/shared";
+import type { FilmRecord } from "@dearly/shared";
 import { writtenDate, type Beat } from "./plan";
 import { Presentation } from "./player";
 import { lazy } from "react";
@@ -12,7 +12,7 @@ function Wedding({
   beat,
   act,
 }: {
-  record: Celebration;
+  record: FilmRecord;
   beat: Beat;
   act: () => void;
 }) {
@@ -76,6 +76,6 @@ function Wedding({
   }
 }
 
-export default function Film(props: { record: Celebration; draft?: boolean }) {
+export default function Film(props: { record: FilmRecord; draft?: boolean }) {
   return <Presentation {...props} ChapterView={Wedding} />;
 }

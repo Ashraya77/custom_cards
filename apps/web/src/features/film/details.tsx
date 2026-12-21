@@ -13,7 +13,7 @@ export default function Details({
   const birthday = "eventDate" in c;
   const date = birthday ? c.eventDate : c.weddingDate;
   const at = useMemo(
-    () => eventTime(date, c.time, c.timezone),
+    () => date && c.time ? eventTime(date, c.time, c.timezone) : 0,
     [date, c.time, c.timezone],
   );
   const [now, tick] = useState<number>();
@@ -21,7 +21,7 @@ export default function Details({
     let timer: ReturnType<typeof setTimeout>;
     function update() {
       clearTimeout(timer);
-      if (document.hidden) return;
+      if (document.hidden || !at) return;
       const n = Date.now();
       tick(n);
       if (n < at) timer = setTimeout(update, 1000 - (n % 1000));
@@ -33,14 +33,14 @@ export default function Details({
       document.removeEventListener("visibilitychange", update);
     };
   }, [at]);
-  const past = now !== undefined && now >= at;
+  const past = at !== 0 && now !== undefined && now >= at;
   return (
     <div className={"keepsake event-card" + (birthday ? " party-card" : "")}>
       {birthday ? (
         <>
           <small>Birthday invitation</small>
           <h1>{c.recipientName}’s birthday</h1>
-          <time dateTime={date}>{writtenDate(date)}</time>
+          <time dateTime={date}>{date ? writtenDate(date) : "Your party date"}</time>
         </>
       ) : (
         <>
@@ -49,9 +49,9 @@ export default function Details({
         </>
       )}
       <div>
-        {c.time} · {c.timezone.replaceAll("_", " ")}
+        {c.time || "Time"} · {c.timezone.replaceAll("_", " ")}
       </div>
-      {!past && (
+      {at !== 0 && !past && (
         <div className="countdown" role="timer">
           {remaining(at - (now ?? at)).map((v, i) => (
             <span key={i}>

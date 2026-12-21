@@ -1,11 +1,11 @@
 import type { FilmMedia } from "./media";
 import { lazy, Suspense } from "react";
-import type { Celebration } from "@dearly/shared";
+import type { FilmRecord } from "@dearly/shared";
 import type { Beat } from "./plan";
 const Details = lazy(() => import("./details"));
 const Gallery = lazy(() => import("./gallery"));
 export type Chapter = React.ComponentType<{
-  record: Celebration;
+  record: FilmRecord;
   beat: Beat;
   act: () => void;
   wished: boolean;
@@ -20,13 +20,17 @@ export function Scene({
   loaded,
 }: {
   ChapterView: Chapter;
-  record: Celebration;
+  record: FilmRecord;
   beat: Beat;
   act: () => void;
   wished: boolean;
   media: FilmMedia;
   loaded: () => void;
 }) {
+  // Keep the opening artwork in the same hydration boundary as the player.
+  // Its layout effect starts GSAP only after React owns the chapter DOM.
+  if (beat.photo === undefined && beat.scene !== "details")
+    return <ChapterView record={record} beat={beat} act={act} wished={wished} />;
   return (
     <Suspense fallback={<div role="status">One moment…</div>}>
       {beat.scene === "details" && record.type === "BIRTHDAY" &&

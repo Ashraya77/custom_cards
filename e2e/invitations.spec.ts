@@ -93,7 +93,7 @@ for (const [key, name] of Object.entries(guests)) {
     await expect(page.locator("#slug")).toHaveValue(slug);
     await next();
     const url = baseURL + "/" + slug;
-    await expect(page.locator(".done input")).toHaveValue(url);
+    await expect(page.getByLabel("Public link")).toHaveValue(url);
     const guest = await browser.newPage({
       hasTouch: true, reducedMotion: "reduce", timezoneId: "Asia/Tokyo",
       viewport: { width: 390, height: 844 },

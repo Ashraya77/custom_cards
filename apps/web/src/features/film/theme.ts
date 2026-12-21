@@ -1,4 +1,4 @@
-import type { Celebration } from "@dearly/shared";
+import type { FilmRecord } from "@dearly/shared";
 export const themes = {
   rose: ["Rose Memories", "#fae5e1", "#882741", "#fffaf1"],
   midnight: ["Midnight Magic", "#192039", "#f9d997", "#313956"],
@@ -20,7 +20,8 @@ export const themes = {
   champagne: ["Champagne", "#e1d2b9", "#231d17", "#f6f1e5", "#967753"],
 } as const;
 
-export function privatePhotos(c: Celebration) {
+export function privatePhotos(c: FilmRecord) {
+  if (!c.id) throw new Error("Missing private preview ID");
   return c.media.map((m) => ({
     ...m,
     url: "/api/editor/" + c.id + "/media/" + m.id,

@@ -1,6 +1,6 @@
 "use client";
 import { lazy, Suspense } from "react";
-import type { Celebration } from "@dearly/shared";
+import type { FilmRecord } from "@dearly/shared";
 const Birthday = lazy(() => import("./birthday"));
 const Wedding = lazy(() => import("./wedding"));
 const films = {
@@ -14,9 +14,10 @@ const films = {
   "wedding-editorial": lazy(() => import("./editions/edit")),
 };
 export type FilmProps = {
-  record: Celebration;
+  record: FilmRecord;
   draft?: boolean;
   demo?: boolean;
+  editorStep?: number;
 };
 export function Presentation(props: FilmProps) {
   const Film = films[props.record.templateKey];

@@ -9,7 +9,7 @@ import { Movement } from "../components/movement";
 export const metadata: Metadata = {
   title: { default: "Dearly — Personal celebrations", template: "%s · Dearly" },
   description:
-    "Turn photographs and personal messages into animated birthday surprises and wedding invitations to share with a link.",
+    "Turn photographs and personal messages into animated birthday surprises, birthday party invitations and wedding invitations to share with a link.",
 };
 export const viewport: Viewport = {
   viewportFit: "cover",

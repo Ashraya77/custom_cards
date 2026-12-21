@@ -4,6 +4,8 @@ import type { RequestHandler } from "express";
 import { db } from "../lib/db.js";
 import { ApiFailure, missing } from "./errors.js";
 
+export type Owner = { id: string; editTokenHash: string };
+
 export const digest = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export function checkToken(header: string | undefined, hash: string) {
@@ -19,6 +21,6 @@ export const requireOwner: RequestHandler = async (req, res, next) => {
   const record = await db.celebration.findUnique({ where: { id }, select: { editTokenHash: true } });
   if (!record) throw missing();
   checkToken(req.headers.authorization, record.editTokenHash);
-  res.locals.id = id;
+  res.locals.owner = { id, editTokenHash: record.editTokenHash } satisfies Owner;
   next();
 };

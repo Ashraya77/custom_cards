@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { AccessCode } from "./recovery";
 import { themes } from "../film/theme";
 import { celebrationUrl, type Celebration, type Template } from "@dearly/shared";
 import { editor, reason } from "./model";
@@ -10,21 +11,18 @@ import { Heart } from "../../components/ui";
 export function Customize({
   form,
   template,
+  photoCount,
 }: {
   form: UseFormReturn<Fields>;
   template: Template;
+  photoCount: number;
 }) {
   const wedding = template.type === "WEDDING";
   return (
     <>
       <fieldset>
         <legend>Choose a palette</legend>
-        {("description" in template
-          ? template.customization.themes
-          : wedding
-            ? (["ivory", "garden", "royal"] as const)
-            : (["rose", "midnight", "golden"] as const)
-        ).map((k) => {
+        {template.customization.themes.map((k) => {
           const [label, bg, color, paper] = themes[k];
           return (
             <label key={k} className="palette">
@@ -59,6 +57,11 @@ export function Customize({
         music
       </label>
       <p>A gentle melody they can play when they’re ready.</p>
+      {photoCount > 1 && (
+        <label className="tune">
+          <input type="checkbox" {...form.register("autoplay")} /> Advance photos automatically
+        </label>
+      )}
     </>
   );
 }
@@ -83,6 +86,7 @@ export function DeleteCelebration({
     try {
       await editor("/" + id, "DELETE");
       localStorage.removeItem("published:" + id);
+      localStorage.removeItem("recovered:" + id);
       sessionStorage.removeItem("dearly:" + id);
       const key = "dearly:" + template;
       if (localStorage.getItem(key) === id) {
@@ -107,7 +111,7 @@ export function DeleteCelebration({
 export function Success({ record: c }: { record: Celebration }) {
   const url = celebrationUrl(process.env.WEB_ORIGIN!, c.slug!);
   const [message, notify] = useState("");
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const [, background, color] = themes[c.settings.theme];
   const birthday = c.type === "BIRTHDAY";
   async function copy() {
@@ -157,8 +161,9 @@ export function Success({ record: c }: { record: Celebration }) {
       {["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname) && (
         <p>This local link only works on this computer.</p>
       )}
-      <input
+      <textarea
         ref={input}
+        rows={2}
         readOnly
         aria-label="Public link"
         value={url}
@@ -192,12 +197,13 @@ export function Success({ record: c }: { record: Celebration }) {
         <Link href="/templates">Create another</Link>
       </div>
       <p>
-        Find this link under{" "}
+        Anyone who knows or guesses this link can view it. Find it under{" "}
         <Link className="link" href="/manage">
           My celebrations
         </Link>{" "}
         in this browser.
       </p>
+      <AccessCode id={c.id} />
       <DeleteCelebration id={c.id} template={c.templateKey} />
     </motion.div>
   );

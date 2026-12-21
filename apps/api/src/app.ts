@@ -11,6 +11,7 @@ import {
   celebrationRoutes,
   checkAvailability,
   publicCelebration,
+  recover,
 } from "./modules/celebrations/routes.js";
 import { deliver } from "./modules/media/routes.js";
 import { listTemplates } from "./modules/templates/routes.js";
@@ -79,6 +80,8 @@ const quota = (limit: number) =>
       next(new ApiFailure(429, "RATE_LIMIT", "Please wait a minute and retry")),
   });
 api.post("/celebrations", quota(15));
+api.post("/recover", quota(8), recover);
+api.post("/celebrations/:id/recovery", quota(12));
 api.post("/links/availability", quota(45), checkAvailability);
 api.post("/celebrations/:id/media", quota(36));
 api.use("/celebrations", celebrationRoutes);

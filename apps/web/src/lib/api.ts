@@ -9,6 +9,7 @@ import {
   uploadSchema,
   type ApiResponse,
   type Celebration,
+  type FilmRecord,
   type CreatedCelebration,
   type CreateCelebration,
   type UpdateCelebration,
@@ -76,7 +77,7 @@ export const api = {
   publish: (id: string, token: string, slug?: string) =>
     request<Celebration>(draft(id) + "/publish", "POST", token, { slug }),
   published: (slug: string) =>
-    request<Celebration>("/public/celebrations/" + lookupSlugSchema.parse(slug)),
+    request<FilmRecord>("/public/celebrations/" + lookupSlugSchema.parse(slug)),
   upload(id: string, token: string, file: File, fields: UploadFields = {}) {
     const form = new FormData();
     form.set("file", file);

@@ -1,7 +1,6 @@
 import { Retry } from "../components/controls";
 import { api } from "../lib/api";
 import { Action, Arrow } from "../components/ui";
-import { Story } from "../components/art";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -56,9 +55,16 @@ export async function Occasions() {
             href={"/templates?occasion=" + occasion(t).toLowerCase()}
           >
             <span>
-              {occasion(t)} <Arrow />
+              {occasion(t)}
+              <small>{t.type === "BIRTHDAY" ? "Surprises & party invitations" : "Wedding invitations"}</small>
+              <Arrow />
             </span>
-            <Story wedding={t.type === "WEDDING"} />
+            <span className="occasion-art" aria-hidden="true">
+              {items.filter(item => item.type === t.type).slice(0, 2).map(item => (
+                <Image key={item.id} width={585} height={990} alt=""
+                  src={"/covers/" + item.id + ".jpg"} unoptimized />
+              ))}
+            </span>
           </Link>
         ))}
     </div>

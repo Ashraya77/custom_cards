@@ -12,7 +12,7 @@ import {
 } from "react";
 import { gsap } from "gsap";
 import { motion, useReducedMotion } from "motion/react";
-import type { Celebration } from "@dearly/shared";
+import type { FilmRecord } from "@dearly/shared";
 import { privatePhotos, themes } from "./theme";
 import { resolve, type Beat } from "./plan";
 import { useMusic } from "./audio";
@@ -57,12 +57,14 @@ export function Presentation({
   demo,
   record,
   draft = false,
+  editorStep,
 }: {
   ChapterView: Chapter;
   turn?: Turn;
   demo?: boolean;
-  record: Celebration;
+  record: FilmRecord;
   draft?: boolean;
+  editorStep?: number;
 }) {
   const data = useMemo(
     () => ({
@@ -82,6 +84,7 @@ export function Presentation({
       data={data}
       beats={beats}
       draft={draft}
+      editorStep={editorStep}
     />
   );
 }
@@ -95,33 +98,43 @@ function Player({
   data,
   beats,
   draft,
+  editorStep,
 }: {
   ChapterView: Chapter;
   turn?: Turn;
   demo?: boolean;
-  data: Celebration;
+  data: FilmRecord;
   beats: Beat[];
   draft: boolean;
+  editorStep?: number;
 }) {
   const ready = useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
   );
-  const [index, setIndex] = useState(0);
+  const embedded = editorStep !== undefined;
+  const [position, setIndex] = useState(() => {
+    if (editorStep === 1)
+      return Math.max(0, beats.findIndex(b => ["note", "letter", "invitation", "details"].includes(b.scene)));
+    if (editorStep === 2) return Math.max(0, beats.findIndex(b => b.photo === 0));
+    return 0;
+  });
+  const index = Math.min(position, beats.length - 1);
   const [take, setTake] = useState(0);
   const [wished, wish] = useState(false);
   const [opening, open] = useState(false);
   const [paused, pause] = useState(false);
   const [loaded, load] = useState(-1);
   const [hidden, hide] = useState(false);
-  const reduced = useReducedMotion();
+  const prefersReduced = useReducedMotion();
+  const reduced = embedded || prefersReduced;
   const wedding = data.type === "WEDDING";
   const music = useMusic(wedding);
   const detailsIndex = beats.findIndex((b) => b.scene === "details");
   const beat = beats[index]!,
     next = beats[index + 1];
-  const gallery = beat.photo !== undefined && next?.photo !== undefined;
+  const gallery = data.settings.autoplay && beat.photo !== undefined && next?.photo !== undefined;
   const stage = useRef<HTMLDivElement>(null);
   const intro = useRef<gsap.core.Timeline | null>(null);
   const transition = useRef<gsap.core.Timeline | null>(null);
@@ -205,7 +218,7 @@ function Player({
   useLayoutEffect(() => {
     const root = stage.current!;
     root.scrollTop = 0;
-    if (index || take) root.focus({ preventScroll: true });
+    if (!embedded && (index || take)) root.focus({ preventScroll: true });
     const context = gsap.context(() => {
       if (
         !turn &&
@@ -221,7 +234,7 @@ function Player({
       transition.current?.kill();
       transition.current = null;
     };
-  }, [beat, index, wished, reduced, take, turn]);
+  }, [beat, index, wished, reduced, take, turn, embedded]);
   useEffect(() => {
     function visibility() {
       hide(document.hidden);
@@ -234,15 +247,15 @@ function Player({
     intro.current?.paused(hidden);
     transition.current?.paused(hidden);
   }, [hidden, beat]);
-  const [media] = useState(() => new FilmMedia());
+  const [media] = useState(() => new FilmMedia(embedded));
   const onLoaded = useCallback(() => load(index), [index]);
   useEffect(() => () => media.clear(), [media]);
   useEffect(() => {
-    if (hidden || (beat.photo !== undefined && loaded !== index)) return;
+    if (embedded || hidden || (beat.photo !== undefined && loaded !== index)) return;
     media.prepare(
       next?.photo === undefined ? undefined : data.media[next.photo]!.url,
     );
-  }, [beat, data, hidden, index, loaded, media, next]);
+  }, [beat, data, hidden, index, loaded, media, next, embedded]);
   useEffect(() => {
     if (!gallery || loaded !== index || paused || hidden || reduced) return;
     const timer = setTimeout(
@@ -270,7 +283,7 @@ function Player({
         (turn ? "edition " + data.templateKey : wedding ? "nuptial" : "party") +
         " " +
         data.settings.theme +
-        (last && !draft ? " ending" : "") +
+        (last && !draft && !embedded ? " ending" : "") +
         " at-" +
         beat.scene +
         (hidden ? " asleep" : "")
@@ -300,7 +313,7 @@ function Player({
               (wedding ? "wedding" : "birthday") +
               "?template=" +
               data.templateKey +
-              (data.status === "PUBLISHED" ? "&id=" + data.id : "")
+              (data.status === "PUBLISHED" || (ready && location.search === "?edit=1") ? "&id=" + data.id : "")
             }
           >
             ← Editor
@@ -312,7 +325,7 @@ function Player({
           </button>
         )}
         <span className="spacer" />
-        {data.settings.music && (
+        {!embedded && data.settings.music && (
           <button
             aria-pressed={music.playing}
             onClick={() => music.change(!music.playing)}
@@ -376,7 +389,7 @@ function Player({
           />
         </div>
       </div>
-      {!draft && last && (
+      {!embedded && !draft && last && (
         <Link
           prefetch={false}
           className="credit"

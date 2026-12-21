@@ -1,4 +1,31 @@
-# Phase 5 verification
+# Dearly verification · 17 December 2026
+
+## Current local results
+
+The production-mode browser run used local PostgreSQL and disposable media. Reproduction commands are in [Browser verification](README.md#browser-verification). Run `CHROME_CHANNEL=chrome MEASURE=1 pnpm e2e` with installed Google Chrome and Playwright Firefox. Optional `CAPTURE`, `LINK_CAPTURE` and `PARTY_CAPTURE` paths save collection, editor and invitation screenshots.
+
+- 19 web model tests, 16 API and storage tests and 18 browser tests passed. The browser suite includes 2 recovery cases, 4 birthday invitations, 6 Chrome and Firefox workflow cases and 6 additional template cases in Chrome.
+- The original designs went through both browsers. Chrome covered all eight templates, both birthday modes, in-editor and full-screen previews, and recovery of both a draft and a published link. Tests include failed saves, an invalid upload, cross-origin denial, lost editing access, replay, auto advance and reduced motion. Clipboard and native sharing fallbacks use simulated browser APIs.
+- The editor checks span 320, 360, 390, 430, 768, 1024 and 1440 CSS pixels. Additional local Chrome runs checked all 12 design and experience combinations with 0, 1 and 10 photos, 100-character names, long messages, mixed aspect ratios, delayed images, retry after an unavailable image, portrait and landscape. An invitation rerun after Birthday Bash spacing changes reported no further overflow flags. Audio checks under simulated latency covered silence on entry, playback, replay, mute and cleanup across all eight samples.
+- Both Docker images built. The test Compose project used a loopback Caddy certificate, a separate PostgreSQL volume and temporary local storage in place of R2. Health, redirects, certificate verification against the local CA, private media, publication, cookies, recovery, deletion, clean shutdown and repeated migration startup passed. A separate database restored from the test archive matched the source counts of two synthetic celebrations, two media rows and four migrations after restarting PostgreSQL. Both image sizes were copied for the test fixtures.
+- A scan of 45 standalone browser chunks found none of the configured database secrets or internal credential hash field names checked. This check and the access tests have a limited scope.
+- Public certificate issuance, external domain routing, live R2 permissions and object recovery, encrypted off-host restores and physical-device sharing remain unverified. See [deployment and restore checks](DEPLOYMENT.md).
+
+### Chrome sample
+
+One local run with a fresh context per page at 390 × 844, unthrottled, about 1.6 seconds after load. The recipient fixture was a birthday surprise without photos. Resource Timing reports encoded resource body bytes. Task duration and heap came from Chrome DevTools Protocol. Shift sum excludes shifts after recent input.
+
+| Page | JS bytes | Font bytes | Shift sum | Task ms | Used JS heap MB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Home | 185,184 | 118,928 | 0.00024 | 195 | 4.56 |
+| Birthday editor | 308,946 | 73,376 | 0.00093 | 172 | 6.16 |
+| Birthday recipient | 216,766 | 118,928 | 0.00080 | 201 | 4.85 |
+
+Median loopback public API time was 3.63 ms over 12 requests. These measurements vary with host load. The editor loads more JavaScript than in the older sample below. The interactive phone preview uses the existing presentation components with a separate viewport, and loads only the selected design when shown. The historical sample predates multiple feature changes and does not isolate the cost of the preview.
+
+## Historical verification
+
+These measurements and test counts predate personalized links, birthday invitations and editing recovery. See the [current checks](README.md#browser-verification) for reproduction commands.
 
 ## Local checks
 

@@ -30,6 +30,7 @@ try {
     base + "/api/editor/" + data.id + "/publish",
     {
       headers: { origin: base, "x-dearly": "editor" },
+      data: { slug: "measurement-birthday" },
     },
   );
   if (!publication.ok()) throw Error("Could not publish performance fixture");

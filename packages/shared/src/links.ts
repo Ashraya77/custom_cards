@@ -5,7 +5,7 @@ const reserved = new Set([
   "api", "c", "create", "manage", "preview", "privacy", "templates",
   "editor", "health", "media", "public", "celebrations", "admin",
   "next", "static", "assets", "uploads", "storage", "well-known",
-  "links", "availability", "v1", "notfound", "error", "images", "fonts",
+  "recover", "recovery", "design", "links", "availability", "v1", "notfound", "error", "images", "fonts",
   // Public files, their stems and normalized filenames.
   "covers", "birthday", "wedding", "share", "icon", "favicon", "robots",
   "sitemap", "manifest", "birthday-webp", "wedding-webp", "share-png",

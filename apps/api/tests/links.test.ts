@@ -26,6 +26,41 @@ async function create() {
 afterAll(async () => { await db.$disconnect(); });
 
 describe("Personalized links", () => {
+  it("rotates, revokes and consumes private recovery codes exactly once", async () => {
+    const d = await create();
+    const path = d.path + "/recovery";
+    const issue = async () => (await api.post(path).set("Authorization", d.auth).expect(200)).body.data.code;
+    const use = (code: string) => api.post(prefix + "/recover").send({ code });
+    await api.post(path).expect(401);
+    await api.delete(path).expect(401);
+    const old = await issue();
+    const rotated = await issue();
+    await use(old).expect(401);
+    await api.delete(path).set("Authorization", d.auth).expect(200);
+    await use(rotated).expect(401);
+    const expired = await issue();
+    await db.celebration.update({ where: { id: d.id }, data: { recoveryExpiresAt: new Date(0) } });
+    await use(expired).expect(401);
+    const code = await issue();
+    expect(code).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    const row = await db.celebration.findUniqueOrThrow({ where: { id: d.id } });
+    expect(row.recoveryHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(JSON.stringify(row)).not.toContain(code);
+    await api.get(d.path).set("Authorization", "Bearer " + code).expect(401);
+    const pair = await Promise.all([use(code), use(code)]);
+    expect(pair.map(r => r.status).sort()).toEqual([200, 401]);
+    const recovered = pair.find(r => r.status === 200)!.body.data;
+    expect(recovered.id).toBe(d.id);
+    expect(recovered).not.toHaveProperty("recoveryHash");
+    await use(code).expect(401);
+    await api.delete(d.path).set("Authorization", d.auth).expect(401);
+    await api.post(path).set("Authorization", d.auth).expect(401);
+    await api.delete(d.path).set("Authorization", "Bearer " + recovered.editToken).expect(200);
+    await use(code).expect(401);
+    await use(code).expect(401);
+    await use(code).expect(429);
+  });
+
   it("checks without reserving, then handles concurrent claims atomically", async () => {
     const a = await create();
     const b = await create();
@@ -54,7 +89,10 @@ describe("Personalized links", () => {
     await api.patch(winner.path).send({ slug: "other" }).expect(401);
     await api.post(winner.path + "/publish").send({ slug: "other" }).expect(401);
     const live = await api.get(publicBase + slug).expect(200);
-    expect(live.body.data.id).toBe(winner.id);
+    const owner = await api.get(winner.path).set("Authorization", winner.auth).expect(200);
+    expect(owner.body.data.slug).toBe(slug);
+    expect(live.body.data.content).toEqual(owner.body.data.content);
+    expect(live.body.data.id).toBeUndefined();
   });
 
   it("publishes an invitation with a mode-specific link that survives event changes", async () => {

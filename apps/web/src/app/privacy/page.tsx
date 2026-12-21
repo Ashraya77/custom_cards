@@ -24,12 +24,16 @@ export default function Privacy() {
         An editing cookie lasts 30 days. This browser stores celebration IDs and
         temporarily keeps unfinished text and your current step in the tab.
         Anyone using the same browser profile may be able to edit your work.
-        Clearing cookies or changing devices can remove your ability to edit or
-        delete it. There is no account recovery.
+        You can save a private recovery code on Review, after publishing or in
+        My celebrations. We store a hash of the code. Each code works once for
+        one year. Generating a new code or revoking it invalidates the old one.
+        Recovering moves editing access to the new browser. Save another code
+        after use. Without a valid code or the original browser’s editing access
+        we cannot restore control.
       </p>
       <h2>Removing a celebration</h2>
       <p>
-        In the original browser, open{" "}
+        In the browser with editing access, open{" "}
         <Link href="/manage" className="link">
           My celebrations
         </Link>

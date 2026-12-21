@@ -14,6 +14,11 @@ export default defineConfig({
   },
   projects: [
     {
+      name: "access",
+      testMatch: "access.spec.ts",
+      use: { browserName: "chromium", channel: process.env.CHROME_CHANNEL },
+    },
+    {
       name: "invitations",
       testMatch: "invitations.spec.ts",
       use: { browserName: "chromium", channel: process.env.CHROME_CHANNEL },
